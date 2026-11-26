@@ -148,9 +148,6 @@ msgstr "Expected text (OCR)"
 msgid "Exploration Action"
 msgstr "Exploration Action"
 
-msgid "Export Library"
-msgstr "Export Library"
-
 msgid "Failed to capture: no frame. Check that a device is connected and that src/config.py matches the game window."
 msgstr "Failed to capture: no frame. Check that a device is connected and that src/config.py matches the game window."
 
@@ -180,9 +177,6 @@ msgstr "Identify Current Screen"
 
 msgid "Import Image"
 msgstr "Import Image"
-
-msgid "Import Library"
-msgstr "Import Library"
 
 msgid "Import failed: cannot read {name}"
 msgstr "Import failed: cannot read {name}"

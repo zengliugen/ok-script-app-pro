@@ -533,56 +533,6 @@ class TestSceneManagerStore(unittest.TestCase):
         with self.assertRaises(store.SceneStoreError):
             self.library.set_base_resolution(0, 1080)
 
-    def test_export_import_roundtrip(self):
-        """整库导出再导入到空库，场景数据逐字段一致。"""
-        self.library.ensure_layout()
-        self.library.set_base_resolution(1920, 1080)
-        self.library.save_scene(_scene("scene-0001"))
-        self.library.save_scene(_scene("scene-0002", name="设置"))
-        self.library.save_scene(_scene("draft-0001"), as_draft=True)
-
-        zip_path = os.path.join(self.temp_dir, "lib.zip")
-        entries = self.library.export_library(zip_path)
-        self.assertGreater(entries, 1)
-
-        other_root = os.path.join(self.temp_dir, "other")
-        other = store.SceneLibrary(other_root)
-        count = other.import_library(zip_path)
-        self.assertEqual(count, 2)
-        self.assertEqual(other.list_scene_ids(), ["scene-0001", "scene-0002"])
-        self.assertEqual(other.list_draft_ids(), [])
-        self.assertEqual(
-            other.load_scene("scene-0002").to_dict(),
-            self.library.load_scene("scene-0002").to_dict(),
-        )
-        self.assertEqual(other.load_meta().base_width, 1920)
-
-    def test_export_includes_drafts_on_request(self):
-        """显式要求时草稿也进导出包；默认不带。"""
-        self.library.ensure_layout()
-        self.library.save_scene(_scene("draft-0001"), as_draft=True)
-        plain = os.path.join(self.temp_dir, "plain.zip")
-        with_drafts = os.path.join(self.temp_dir, "drafts.zip")
-        self.library.export_library(plain)
-        self.library.export_library(with_drafts, include_drafts=True)
-
-        target_plain = store.SceneLibrary(os.path.join(self.temp_dir, "p"))
-        target_drafts = store.SceneLibrary(os.path.join(self.temp_dir, "d"))
-        target_plain.import_library(plain)
-        target_drafts.import_library(with_drafts)
-        self.assertEqual(target_plain.list_draft_ids(), [])
-        self.assertEqual(target_drafts.list_draft_ids(), ["draft-0001"])
-
-    def test_import_rejects_package_without_manifest(self):
-        """缺少清单的 zip 不是有效导出包，明确拒绝而不是导入一半。"""
-        import zipfile
-
-        bad_zip = os.path.join(self.temp_dir, "bad.zip")
-        with zipfile.ZipFile(bad_zip, "w") as archive:
-            archive.writestr("scene-0001/scene.json", "{}")
-        with self.assertRaises(store.SceneStoreError):
-            self.library.import_library(bad_zip)
-
 
 class TestSceneDefaultName(unittest.TestCase):
     """默认场景名：序号从 id 派生。

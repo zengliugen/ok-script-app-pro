@@ -124,20 +124,6 @@ class SceneManagerTab(CustomTab):
 
         self.strip.current_changed.connect(self._on_tab_changed)
 
-        # 库级导入导出挂在页签条最右侧：它操作整份场景库，不属于任何单个
-        # 子页签。**必须在所有页签加完之后再追加**：`TabStrip._insert` 总是
-        # 插在「倒数第一项之前」，先加按钮会让页签插到按钮前面，顺序变成
-        # 「导出、页签…、导入」。页签加完后布局是 [页签…, stretch]，此时
-        # 追加的按钮落在 stretch 之后，正好靠右。
-        from ok.ui.qt.kit import Button
-
-        self.export_button = Button(self.tr("Export Library"), variant="subtle", size="small")
-        self.export_button.clicked.connect(self._export_library)
-        self.strip.layout().addWidget(self.export_button, 0, Qt.AlignmentFlag.AlignVCenter)
-        self.import_button = Button(self.tr("Import Library"), variant="subtle", size="small")
-        self.import_button.clicked.connect(self._import_library)
-        self.strip.layout().addWidget(self.import_button, 0, Qt.AlignmentFlag.AlignVCenter)
-
         outer.addWidget(self.strip)
         outer.addWidget(self.stack, 1)
         self.addLayout(outer, 1)
@@ -461,36 +447,6 @@ class SceneManagerTab(CustomTab):
         """
         if self.debug_page is not None:
             self.debug_page.reload()
-
-    def _export_library(self):
-        """导出场景库到 zip。"""
-        from PySide6.QtWidgets import QFileDialog
-
-        path, _filter = QFileDialog.getSaveFileName(self, "导出场景库", "scenes.zip", "Zip (*.zip)")
-        if not path:
-            return
-        try:
-            entries = self.edit_library.export_library(path)
-        except Exception as error:  # noqa: BLE001 — 导出失败提示即可
-            self.flow_page.status_label.setText(f"导出失败：{error}")
-            return
-        self.flow_page.status_label.setText(f"已导出 {entries} 个文件到 {path}")
-
-    def _import_library(self):
-        """从 zip 导入场景库。"""
-        from PySide6.QtWidgets import QFileDialog
-
-        path, _filter = QFileDialog.getOpenFileName(self, "导入场景库", "", "Zip (*.zip)")
-        if not path:
-            return
-        try:
-            count = self.edit_library.import_library(path)
-        except Exception as error:  # noqa: BLE001 — 导入失败提示即可
-            self.flow_page.status_label.setText(f"导入失败：{error}")
-            return
-        self._bridge_cache = None
-        self.reload_all()
-        self.flow_page.status_label.setText(f"已导入 {count} 个场景")
 
     def _start_explore(self):
         """从页签启动探索任务。

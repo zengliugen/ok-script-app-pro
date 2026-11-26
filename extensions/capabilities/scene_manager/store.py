@@ -26,7 +26,7 @@ assets/scenes/                # 产物区：入库，运行期只读
 gitignore 反选判断，而漏判的表现是本地实测数据进了发布包。
 
 **原始帧一律不落盘**：未遮罩的整帧截图含游戏 UID，写进任何目录都是泄漏面——
-即使目录不入库，按目录打包的动作（如 `export_library`）也会把它带出去。因此它只
+即使目录不入库，手工打包或拷贝整个目录也会把它带出去。因此它只
 在弹窗内存里短暂存在，用于当次裁模板；重新打开已有场景时改用遮罩后的
 `base.png` 当模板源（落在遮罩区内的特征本来就会被判为无效，配置页会警告）。
 ## 目录布局（产物区，一场景一目录）
@@ -44,7 +44,6 @@ import json
 import os
 import shutil
 import tempfile
-import zipfile
 
 from extensions.capabilities.scene_manager import model, routes
 
@@ -70,9 +69,6 @@ LAYOUT_FILE = "layout.json"
 # 草稿 id 前缀。与正式场景的 `scene-` 前缀不同，避免两区互相误认。
 DRAFT_ID_PREFIX = "draft-"
 DRAFT_ID_PATTERN = model.DRAFT_ID_PATTERN
-
-# 导出包内的清单文件名。
-EXPORT_MANIFEST = "export.json"
 
 # 新建场景的默认名主干。**不走翻译**：名称要落进 `scene.json`，是持久化数据，
 # 随界面语言变化会让同一场景在不同语言下叫不同名字。
@@ -1272,94 +1268,6 @@ class SceneLibrary:
             if not os.path.isfile(os.path.join(source, feature.mask_file)):
                 return f"特征 {feature.name!r} 缺少掩码（在场景编辑里重新保存该场景即可生成）"
         return ""
-
-    # --- 导入导出 -----------------------------------------------------------
-
-    def export_library(self, zip_path, include_drafts=False):
-        """把整个场景库打包成 zip。
-
-        Args：
-            zip_path：目标 zip 路径。
-            include_drafts：是否包含草稿区。
-
-        Returns：
-            写入的条目数。
-
-        Raises：
-            SceneStoreError：目录不存在或写入失败。
-        """
-        if not os.path.isdir(self.root):
-            raise SceneStoreError(f"场景库目录不存在：{self.root}")
-        entries = 0
-        try:
-            with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as archive:
-                for folder, _dirs, files in os.walk(self.root):
-                    relative_folder = os.path.relpath(folder, self.root)
-                    if relative_folder == ".":
-                        relative_folder = ""
-                    if not include_drafts and relative_folder.split(os.sep)[0] == DRAFT_DIR:
-                        continue
-                    for name in files:
-                        if name.endswith(".tmp"):
-                            continue
-                        absolute = os.path.join(folder, name)
-                        arcname = os.path.join(relative_folder, name)
-                        archive.write(absolute, arcname.replace(os.sep, "/"))
-                        entries += 1
-                manifest = {
-                    "schema_version": model.SCHEMA_VERSION,
-                    "base_width": self.meta.base_width,
-                    "base_height": self.meta.base_height,
-                    "scene_count": len(self.list_scene_ids()),
-                    "include_drafts": include_drafts,
-                }
-                archive.writestr(
-                    EXPORT_MANIFEST,
-                    json.dumps(manifest, ensure_ascii=False, indent=2),
-                )
-                entries += 1
-        except (OSError, zipfile.BadZipFile) as error:
-            raise SceneStoreError(f"导出场景库失败：{error}") from error
-        return entries
-
-    def import_library(self, zip_path, replace=False):
-        """从 zip 导入场景库。
-
-        Args：
-            zip_path：源 zip 路径。
-            replace：为 True 时先清空目标库（保留库目录本身）。
-
-        Returns：
-            导入的场景数。
-
-        Raises：
-            SceneStoreError：包损坏、缺少清单，或写入失败。
-        """
-        if not os.path.isfile(zip_path):
-            raise SceneStoreError(f"导入包不存在：{zip_path}")
-        try:
-            with zipfile.ZipFile(zip_path, "r") as archive:
-                names = archive.namelist()
-                if EXPORT_MANIFEST not in names:
-                    raise SceneStoreError(f"导入包缺少清单 {EXPORT_MANIFEST}，不是有效的场景库导出包")
-                if replace and os.path.isdir(self.root):
-                    for entry in os.listdir(self.root):
-                        target = os.path.join(self.root, entry)
-                        if os.path.isdir(target):
-                            shutil.rmtree(target)
-                        else:
-                            os.remove(target)
-                for name in names:
-                    if name == EXPORT_MANIFEST or name.endswith("/"):
-                        continue
-                    archive.extract(name, self.root)
-        except zipfile.BadZipFile as error:
-            raise SceneStoreError(f"导入包损坏：{error}") from error
-        except OSError as error:
-            raise SceneStoreError(f"导入场景库失败：{error}") from error
-
-        self.load_meta()
-        return len(self.list_scene_ids())
 
 
 _README_TEXT = """# 场景库

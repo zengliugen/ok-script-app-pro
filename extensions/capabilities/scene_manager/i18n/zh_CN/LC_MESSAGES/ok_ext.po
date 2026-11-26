@@ -148,9 +148,6 @@ msgstr "期望文本（OCR 用）"
 msgid "Exploration Action"
 msgstr "探索动作"
 
-msgid "Export Library"
-msgstr "导出场景库"
-
 msgid "Failed to capture: no frame. Check that a device is connected and that src/config.py matches the game window."
 msgstr "取不到画面。请确认已连接设备，且 src/config.py 的 windows/adb 配置能匹配到游戏窗口。"
 
@@ -180,9 +177,6 @@ msgstr "识别当前画面"
 
 msgid "Import Image"
 msgstr "导入图片"
-
-msgid "Import Library"
-msgstr "导入场景库"
 
 msgid "Import failed: cannot read {name}"
 msgstr "导入失败：无法读取 {name}"
