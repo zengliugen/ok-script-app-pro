@@ -815,6 +815,9 @@ completed / max_scenes / max_seconds / max_clicks_per_scene / cancelled / no_sta
 | 场景路由 | 长期维护 | 画布、边表格、保存 / 还原 / 清除全部连线、右键菜单、预览路径、试走一步 |
 | 探索 | 一次动作 + 回看 | 启动探索、点击识别参数与探索顺序、候选画布、应用 / 忽略 |
 
+> **2026-11-26 已移除**：整库 zip 导出/导入（`Export Library` / `Import Library`）的按钮与
+> `store.export_library` / `import_library` 已删除，原因见 `deviation.md` #84。以下为当初的设计记录。
+
 **库级导入导出挂在页签条最右侧**：它操作整份场景库，不属于任何单个子页签。
 原先放在场景路由页，用户在配置页或探索页都找不到入口。现在作为页签条右侧的
 两个按钮，所有子页签下都可见。**必须在所有页签添加完之后再追加按钮**：
