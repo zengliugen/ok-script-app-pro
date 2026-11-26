@@ -41,7 +41,8 @@ provider:
    `extensions/capabilities/<能力>/i18n/<locale>/LC_MESSAGES/ok_ext.po` 提供对应条目，
    并编译出同名 `.mo`（**两者都入库**）。**禁止**改上游 `i18n/` 目录——那是上游文件，
    每次 `git merge upstream/master` 都会冲突。交付前跑
-   `task_i18n_helper.py gate --i18n extensions/capabilities --path extensions/capabilities`；
+   `python .codebuddy.project/tools/i18n_gate_per_capability.py`（按能力包逐个校验，
+   上游 gate 直接把能力根目录当 `--i18n` 会把能力目录名误当 locale）；
    `.po` 与 `.mo` 不同步、或有空 `msgstr`，`audit` 的「本地化」项报错误。
 
 7. **界面文案与任务骨架必须经 `ok-script` 包的领域技能，不得直接拼**。

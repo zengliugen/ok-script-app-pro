@@ -73,11 +73,13 @@ ok-script 用 gettext 做界面翻译：目录在 `i18n/<locale>/LC_MESSAGES/ok.
 .\.venv\Scripts\python.exe $H gate --i18n i18n --path src\tasks
 ```
 
-**扩展能力的目录不同，参数要换**：
+**扩展能力的目录不同，且必须按能力包逐个校验**：
 
 ```powershell
-# 扩展每个能力包自带 i18n/，根目录传 extensions/capabilities（脚本会递归找 .po）
-.\.venv\Scripts\python.exe $H gate --i18n extensions\capabilities --path extensions\capabilities
+# 上游 gate 会把 --i18n 根下的能力目录名当成 locale（有多个带 i18n 的能力包时，
+# 会变成「A 包 catalog 缺 B 包文案」的误报），因此不能把 extensions/capabilities
+# 根目录直接传给 --i18n。项目侧包装脚本按能力包逐个调用，统一用它（H1 门禁同此）：
+.\.venv\Scripts\python.exe .codebuddy.project/tools/i18n_gate_per_capability.py
 ```
 
 退出码：`0` 通过；`1` 发现缺失或不同步；`3` 环境不可用（含不支持的 `.po` 构造）。
@@ -126,7 +128,8 @@ ok-script 用 gettext 做界面翻译：目录在 `i18n/<locale>/LC_MESSAGES/ok.
    中文只出现在 `zh_CN` 的 `msgstr` 里。状态栏提示与错误消息由 f-string 拼出，
    没有固定 `msgid`，保持中文原文、不进 catalog。
 3. 在能力包内建 `i18n/<locale>/LC_MESSAGES/ok_ext.po`（`.po` 与 `.mo` **都入库**）。
-4. 跑 `gate --i18n extensions\capabilities --path extensions\capabilities`，
+4. 跑 `python .codebuddy.project/tools/i18n_gate_per_capability.py`（按能力包逐个校验；
+   上游 gate 直接把能力根目录当 `--i18n` 会把能力目录名误当 locale），
    缺条目就补、补完用 `compile` 重编。
 5. **不要改上游 `i18n/` 目录**。
 

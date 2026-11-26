@@ -97,8 +97,8 @@ python $D archive <能力名>
 python .codebuddy.project/project-lib/extension-capability/skills/extension-capability-guard/scripts/extension_capability_guard.py audit
 
 # 6. 若能力有界面文案：校验译文齐备且 .po/.mo 同步
-python .codebuddy.project/project-lib/ok-script/skills/ok-script-i18n/scripts/task_i18n_helper.py gate \
-  --i18n extensions/capabilities --path extensions/capabilities
+#    按能力包逐个校验；上游 gate 把能力根目录当 --i18n 会误把目录名当 locale
+python .codebuddy.project/tools/i18n_gate_per_capability.py
 ```
 
 **第 6 步的判据**：能力包里出现 `self.name` / `self.description` / `self.default_config` /
