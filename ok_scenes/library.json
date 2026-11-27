@@ -7,7 +7,7 @@
   "probe_interval": 0.1,
   "settle_timeout": 5.0,
   "search_order": "bfs",
-  "auto_save": true,
+  "auto_save": false,
   "name_with_scene_prefix": false,
   "auto_launch": true,
   "restart_on_incomplete": true,
