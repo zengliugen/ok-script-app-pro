@@ -10,7 +10,7 @@
 
 ## 背景
 
-> 需求已确认，探索记录见 explore/extension-i18n.md（含已排除方向与重新可行的前提）。
+> 需求已确认，探索记录见 explore/extension-i18n/explore.md（含已排除方向与重新可行的前提）。
 
 框架的 `ok` 翻译域存放于 `i18n/<locale>/LC_MESSAGES/ok.po`，**该目录属上游文件**。
 扩展能力若新增界面可见文案，要翻译就只能改这个上游目录：合并上游时冲突，

@@ -37,7 +37,7 @@
 | `extensions/capabilities/screenshot_mask/i18n/{zh_CN,en_US}/LC_MESSAGES/ok_ext.{po,mo}` | 新增 | 13 条界面文案 |
 | `extensions/capabilities/registry.py` | 修改 | `CAPABILITIES` 追加一行 |
 | `extensions_tests/TestScreenshotMask.py` | 新增 | 63 个用例 |
-| `extensions_docs/explore/screenshot-mask.md` | 新增 | 需求探索记录 |
+| `extensions_docs/explore/screenshot-mask/explore.md` | 新增 | 需求探索记录 |
 | `extensions_docs/design/screenshot-mask.md` | 新增 | 设计文档 |
 | `extensions_docs/plans/screenshot-mask-plan.md` | 新增 | 本文件 |
 | `extensions_docs/plans/screenshot-mask-deviation.md` | 新增 | 实施偏差记录 |

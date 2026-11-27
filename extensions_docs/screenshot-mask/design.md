@@ -10,7 +10,7 @@
 
 ## 背景
 
-> 需求已确认，探索记录见 explore/screenshot-mask.md（含已排除方向与重新可行的前提）。
+> 需求已确认，探索记录见 explore/screenshot-mask/explore.md（含已排除方向与重新可行的前提）。
 
 截图时要用黑色矩形盖住画面里的游戏 UID。上游把位置与尺寸写死在 `src/config.py` 的
 `make_bottom_right_black`（右下角，宽 13% × 高 2.5%，无法关闭）。换游戏或换分辨率后，

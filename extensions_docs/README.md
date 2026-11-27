@@ -55,7 +55,7 @@ extensions_docs/
 `archive/` 一直是这个形态，活跃区与归档区同构后，归档退化为一次目录搬迁，不需要改名。
 
 **`explore/` 与 `decisions/` 留在文档根**：探索记录按**主题**命名，一份可产出多个能力
-（如 `explore/maximize-restore-frameless-fix.md` 产出的是 `window-restore-guard`）；
+（如 `explore/maximize-restore-frameless-fix/explore.md` 产出的是 `window-restore-guard`）；
 ADR 编号必须全局连续，且有「关联能力=全局」的跨能力决策。
 
 每个保留目录放什么、不放什么，见其自身 `README.md`。能力目录没有 README——

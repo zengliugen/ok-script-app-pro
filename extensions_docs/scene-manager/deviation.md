@@ -3047,8 +3047,8 @@ cancelled 收尾」「中断直接作用于保存的实例」用例；`TestScene
 2. 原两条偏差（R1/R2）作为本节子节保留，日期仍是 2026-11-19，不重编号进现有
    #1–#81 的时间线。
 3. 删除 `extensions_docs/scene-target-restart/` 目录与能力总览表中的对应行。
-4. 原需求探索记录并入 `extensions_docs/explore/scene-manager.md`，删除独立的
-   `explore/scene-target-restart.md`。
+4. 原需求探索记录并入 `extensions_docs/explore/scene-manager/explore.md`，删除独立的
+   `explore/scene-target-restart/explore.md`。
 
 **原因**：能力文档的边界应与代码、任务、测试的边界一致。同一个能力的开发拆成两套
 文档后，「这个能力到底做了什么」要翻两处，总览表也会误导后来者。

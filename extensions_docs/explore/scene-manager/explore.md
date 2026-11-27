@@ -138,7 +138,7 @@
 
 ## 补充探索：探索未完成时重启目标（2026-11-19）
 
-> 原独立探索记录 `explore/scene-target-restart.md` 已并入本节（2026-11-23）。
+> 原独立探索记录 `explore/scene-target-restart/explore.md` 已并入本节（2026-11-23）。
 > 它是同一个能力下的子问题，不单独立项。
 
 ### 要解决的问题

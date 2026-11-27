@@ -10,7 +10,7 @@
 
 ## 背景
 
-> 需求已确认，探索记录见 explore/maximize-restore-frameless-fix.md（含已排除方向与重新可行的前提）。
+> 需求已确认，探索记录见 explore/maximize-restore-frameless-fix/explore.md（含已排除方向与重新可行的前提）。
 
 上游 `MainWindow.bring_to_front()` 在 Windows 分支无条件调用 `ShowWindow(SW_RESTORE)`。
 启动时窗口若已按 `window_maximized` 配置进入原生最大化，这次调用会把它降级为普通窗口，
