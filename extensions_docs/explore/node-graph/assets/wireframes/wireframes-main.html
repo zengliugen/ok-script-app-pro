@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>node-graph 主界面布局线框</title>
+<link rel="stylesheet" href="wireframe.css">
+</head>
+<body>
+  <h1 class="page-title">node-graph 主界面布局线框</h1>
+  <p class="page-desc">
+    低保真示意：只表达区域划分、按钮位置、文本位置与显示信息，不做视觉设计。
+    对应探索记录决策 Q4（入口形态）与 Q8（页签内容）。
+  </p>
+
+  <!-- 形态 1：主界面「开发」分组的 node-graph 页签 -->
+  <section class="board">
+    <div class="board-head"><span class="board-no">形态 1</span><span class="board-name">主界面 — 「开发」分组 node-graph 页签</span><span class="board-tag">对应 Q4 / Q8</span></div>
+    <div class="frame">
+      <div class="mainwin">
+        <aside class="sidenav">
+          <div class="brand">应用名</div>
+          <div class="group">游戏</div>
+          <div class="item">任务</div>
+          <div class="item">设置</div>
+          <div class="item">通知</div>
+          <div class="group">开发</div>
+          <div class="item">Script</div>
+          <div class="item">Templates</div>
+          <div class="item">Diagnosis</div>
+          <div class="item">Plugins</div>
+          <div class="item active">Node Graph</div>
+        </aside>
+        <div class="mainbody">
+          <div class="pagehead"><strong>Node Graph</strong><span class="legend">可视化流程编辑器</span></div>
+          <div class="content">
+            <div class="row" style="margin-bottom:14px">
+              <span class="btn primary">打开编辑器</span>
+              <span class="legend">在独立窗口打开；关闭窗口后服务继续运行</span>
+            </div>
+
+            <div class="region" style="padding:20px 12px 12px">
+              <span class="region-tag">服务状态区</span>
+              <div class="row" style="margin-bottom:8px">
+                <span style="font-weight:700">编辑器服务</span>
+                <span class="chip bold">运行中</span>
+              </div>
+              <div class="row" style="margin-bottom:10px">
+                <span class="legend">端口</span><span class="mono">:7860</span>
+                <span class="sep">|</span>
+                <span class="legend">启动于 14:20</span>
+              </div>
+              <div class="row">
+                <span class="btn">停止服务</span>
+                <span class="btn off">启动服务（停止后可用）</span>
+              </div>
+            </div>
+
+            <p class="legend" style="margin:12px 0 0;line-height:1.9">
+              任务运行需要编辑器服务保持运行。此处只做服务启停与状态展示，不放流程列表与编辑功能
+              （已发布流程在编辑器的流程抽屉中查看）。
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="note">
+      <b>功能按钮：</b>打开编辑器 / 启动服务 / 停止服务。
+      <b>显示信息：</b>服务状态（运行中 / 已停止）、端口、启动时间。
+      <b>说明：</b>页签内只放按钮 + 服务状态（Q8），不提供第二套编辑入口。
+    </p>
+  </section>
+
+  <!-- 形态 2：任务配置里的流程图下拉 -->
+  <section class="board">
+    <div class="board-head"><span class="board-no">形态 2</span><span class="board-name">主界面 — 任务配置里的「流程图」下拉</span><span class="board-tag">任务配置由框架生成</span></div>
+    <div class="frame" style="width:900px;margin:0 auto">
+      <div style="padding:16px">
+        <div class="row" style="justify-content:space-between;margin-bottom:14px">
+          <strong style="font-size:14px">日常任务</strong>
+          <span class="chip">启用</span>
+        </div>
+
+        <div class="region" style="padding:20px 12px 12px">
+          <span class="region-tag">配置项（框架生成的表单）</span>
+
+          <div class="row" style="margin-bottom:10px">
+            <span class="legend" style="width:90px">执行次数</span>
+            <span class="input" style="width:120px">1</span>
+          </div>
+
+          <div class="row" style="align-items:flex-start;margin-bottom:10px">
+            <span class="legend" style="width:90px;padding-top:4px">流程图</span>
+            <div style="border:1px solid var(--ink);width:320px">
+              <div style="padding:4px 8px;border-bottom:1px solid var(--line)">flow-0001 · 日常任务 ▾</div>
+              <div style="padding:4px 8px;border-bottom:1px dashed #ccc">flow-0001 · 日常任务 <span class="chip">已发布</span></div>
+              <div style="padding:4px 8px">flow-0002 · 每日签到 <span class="chip">已发布</span></div>
+            </div>
+          </div>
+
+          <div class="row" style="margin-bottom:2px">
+            <span class="legend" style="width:90px">失败重试</span>
+            <span class="input" style="width:120px">2</span>
+          </div>
+        </div>
+
+        <p class="legend" style="margin:12px 0 0;line-height:1.9">
+          下拉只列出「已发布」流程；未发布流程不出现在任务配置里，需先在编辑器中发布。
+          无已发布流程时，下拉显示「暂无已发布流程」。
+        </p>
+      </div>
+    </div>
+    <p class="note">
+      <b>功能按钮：</b>下拉展开 / 选择、保存、取消（框架页脚）。
+      <b>显示信息：</b>已发布流程名与 flow id、发布状态、当前选中值。
+      <b>说明：</b>这是任务配置的一部分，不是 node-graph 自己的页面。
+    </p>
+  </section>
+</body>
+</html>

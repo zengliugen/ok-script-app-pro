@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>node-graph 节点与对话框布局线框</title>
+<link rel="stylesheet" href="wireframe.css">
+</head>
+<body>
+  <h1 class="page-title">node-graph 节点与对话框布局线框</h1>
+  <p class="page-desc">
+    低保真示意：只表达布局、按钮位置、文本位置与显示信息，不做视觉设计。
+    覆盖 Q5（参数单行 + 换行 + 自适应行高）、Q6/Q19（可拉宽并写入 JSON）、Q15/Q17/Q18（折叠）、
+    既有的右键菜单与新建流程。
+  </p>
+
+  <!-- 形态 10：节点卡片展开 / 折叠 -->
+  <section class="board">
+    <div class="board-head"><span class="board-no">形态 10</span><span class="board-name">节点卡片 — 展开态与折叠态</span><span class="board-tag">默认最小宽 240，可左右拉宽至 480</span></div>
+    <div class="frame" style="padding:22px 18px 18px">
+      <div style="display:flex;gap:56px;align-items:flex-start">
+
+        <!-- 展开态 -->
+        <div>
+          <div class="legend" style="margin-bottom:6px">展开态（默认）</div>
+          <div class="node" style="position:relative;width:220px">
+            <div class="node-title">
+              <span class="port in"></span>OCR 并点击
+              <span style="margin-left:auto">▾ 折叠</span>
+              <span class="port out ok"></span><span class="port out fail"></span>
+            </div>
+            <div class="node-body">
+              <div class="param">
+                <span class="port data in"></span>
+                <span class="label">匹配文本</span>
+                <span class="ctl" style="height:30px;line-height:1.5">每日任务<br>（文本自动换行，卡片高度随内容自适应）</span>
+                <span class="port data out"></span>
+              </div>
+              <div class="param">
+                <span class="label">匹配模式</span>
+                <span class="ctl">包含 ▾</span>
+              </div>
+              <div class="param">
+                <span class="label">置信度</span>
+                <span class="ctl">0.80</span>
+              </div>
+              <div class="param">
+                <span class="label">点击方式</span>
+                <span class="ctl">左键单击 ▾</span>
+              </div>
+            </div>
+            <div class="node-out">输出：文本「每日任务」· 中心 (812, 436) · conf 0.93</div>
+          </div>
+          <div class="legend" style="margin-top:6px">← 默认最小 240px，可左右拖拽拉宽 →</div>
+        </div>
+
+        <!-- 折叠态 -->
+        <div>
+          <div class="legend" style="margin-bottom:6px">折叠态（写入流程 JSON）</div>
+          <div class="node" style="position:relative;width:220px">
+            <div class="node-title">
+              <span class="port in"></span>OCR 并点击
+              <span style="margin-left:auto">▸ 展开</span>
+              <span class="port out ok"></span><span class="port out fail"></span>
+            </div>
+          </div>
+          <div class="legend" style="margin-top:6px;max-width:220px;line-height:1.8">
+            只保留标题栏；已连接的执行端口保留，未连接的数据端口隐藏。
+          </div>
+        </div>
+
+        <!-- 端口说明 -->
+        <div style="border-left:1px dashed #ccc;padding-left:20px">
+          <div class="legend" style="margin-bottom:6px;font-weight:700">端口与字段</div>
+          <div class="legend" style="line-height:2">
+            ○ 执行端口：标题栏左右（进入 / 成功 / 失败）<br>
+            □ 数据端口：参数行左右（同类型才能连）<br>
+            标题栏：图标 + 名称 + 折叠按钮 + 执行端口<br>
+            参数区：标签 + 控件（单行，文本可换行）<br>
+            输出行：最近一轮输出值（失败显示 —）<br>
+            折叠 / 宽度：写入流程 JSON，算未保存修改
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="note">
+      <b>功能按钮：</b>折叠 / 展开（标题栏右侧）；左右边框拖拽调宽。
+      <b>显示信息：</b>节点名、执行端口、参数、数据端口、最近输出值。
+      <b>说明：</b>参数单行 + 文本换行 + 自适应行高（Q5）；最小宽 240、可拉宽至 480（Q6/Q19）；
+      折叠与宽度写入 JSON、标记未保存、不进撤销栈、发布哈希忽略布局字段（Q15/Q17/Q18）。
+    </p>
+  </section>
+
+  <!-- 形态 11：节点右键菜单 -->
+  <section class="board">
+    <div class="board-head"><span class="board-no">形态 11</span><span class="board-name">画布 — 节点右键菜单（分组 + 搜索）</span><span class="board-tag">无节点库面板</span></div>
+    <div class="frame" style="width:760px;height:430px;position:relative;background-image:radial-gradient(circle,#ddd 1px,transparent 1px);background-size:16px 16px">
+      <!-- 右键触发点 -->
+      <div style="position:absolute;left:180px;top:200px;width:16px;height:16px;border:1px dashed var(--ink);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px">+</div>
+      <div class="legend" style="position:absolute;left:150px;top:224px">右键位置</div>
+
+      <!-- 菜单 -->
+      <div style="position:absolute;left:220px;top:56px;width:290px;border:1px solid var(--ink);background:#fff">
+        <div style="padding:6px"><span class="input" style="display:block">搜索节点…</span></div>
+        <div style="border-top:1px solid var(--line);padding:4px 0">
+          <div class="legend" style="padding:3px 10px">执行节点</div>
+          <div style="padding:3px 10px">开始</div>
+          <div style="padding:3px 10px;background:var(--fill)">OCR 并点击</div>
+          <div style="padding:3px 10px">模板匹配</div>
+          <div style="padding:3px 10px">等待</div>
+          <div style="padding:3px 10px">延迟</div>
+        </div>
+        <div style="border-top:1px solid var(--line);padding:4px 0">
+          <div class="legend" style="padding:3px 10px">流程控制</div>
+          <div style="padding:3px 10px">条件</div>
+          <div style="padding:3px 10px">循环</div>
+          <div style="padding:3px 10px">结束</div>
+        </div>
+        <div style="border-top:1px solid var(--line);padding:4px 0">
+          <div class="legend" style="padding:3px 10px">数据</div>
+          <div style="padding:3px 10px">常量</div>
+          <div style="padding:3px 10px">文本</div>
+          <div style="padding:3px 10px">点位</div>
+        </div>
+      </div>
+    </div>
+    <p class="note">
+      <b>功能按钮：</b>搜索框、分组标题、菜单项。
+      <b>显示信息：</b>分组（执行节点 / 流程控制 / 数据）、节点名。
+      <b>说明：</b>右键菜单按分组 + 搜索创建节点，无节点库面板（既有决定）；菜单尺寸不超出画布边界。
+    </p>
+  </section>
+
+  <!-- 形态 12：新建流程对话框 -->
+  <section class="board">
+    <div class="board-head"><span class="board-no">形态 12</span><span class="board-name">新建流程对话框</span><span class="board-tag">从空状态或流程抽屉触发</span></div>
+    <div class="frame hatch" style="width:760px;height:360px;position:relative">
+      <div style="position:absolute;left:170px;top:70px;width:420px;border:2px solid var(--ink);background:#fff">
+        <div style="padding:8px 12px;border-bottom:1px solid var(--line);font-weight:700">新建流程</div>
+        <div style="padding:16px 14px">
+          <div class="row" style="margin-bottom:8px">
+            <span class="legend" style="width:50px">名称</span>
+            <span class="input" style="flex:1">例如：日常任务</span>
+          </div>
+          <div class="legend" style="margin-left:58px;line-height:1.8">名称必填；与已有流程重名时拒绝创建。</div>
+        </div>
+        <div class="row" style="justify-content:flex-end;padding:10px 12px;border-top:1px solid var(--line)">
+          <span class="btn">取消</span><span class="btn primary">创建</span>
+        </div>
+      </div>
+    </div>
+    <p class="note">
+      <b>功能按钮：</b>取消 / 创建。
+      <b>显示信息：</b>名称输入、校验提示。
+      <b>说明：</b>创建后进入画布（空流程只含开始节点）；也可从空状态引导卡片或流程抽屉触发。
+    </p>
+  </section>
+
+  <!-- 形态 13：状态标记 -->
+  <section class="board">
+    <div class="board-head"><span class="board-no">形态 13</span><span class="board-name">状态标记 — 保存状态与发布状态</span><span class="board-tag">顶栏 / 抽屉 / 状态栏</span></div>
+    <div class="frame" style="padding:16px">
+      <div class="row" style="align-items:flex-start;gap:40px">
+        <div>
+          <div class="legend" style="font-weight:700;margin-bottom:8px">顶栏保存状态</div>
+          <div class="row" style="margin-bottom:8px"><span class="chip">已保存</span><span class="legend">内容与磁盘一致</span></div>
+          <div class="row" style="margin-bottom:8px"><span class="chip bold">未保存</span><span class="legend">有改动（含折叠 / 拉宽）</span></div>
+          <div class="row"><span class="chip dashed">自动保存中…</span><span class="legend">防抖写入进行中</span></div>
+        </div>
+        <div>
+          <div class="legend" style="font-weight:700;margin-bottom:8px">流程抽屉发布状态</div>
+          <div class="row" style="margin-bottom:8px"><span class="chip">已发布</span><span class="legend">内容哈希与发布时一致</span></div>
+          <div class="row" style="margin-bottom:8px"><span class="chip bold">有修改</span><span class="legend">内容已变（布局字段不计入哈希）</span></div>
+          <div class="row"><span class="chip dashed">未发布</span><span class="legend">从未发布或已撤回</span></div>
+        </div>
+        <div>
+          <div class="legend" style="font-weight:700;margin-bottom:8px">状态栏校验状态</div>
+          <div class="row" style="margin-bottom:8px"><span class="legend">校验 通过</span><span class="legend">静态校验无错误</span></div>
+          <div class="row" style="margin-bottom:8px"><span class="legend">校验 3 个错误</span><span class="legend">点击可定位到节点</span></div>
+          <div class="row"><span class="legend">校验 中…</span><span class="legend">运行前自动校验</span></div>
+        </div>
+      </div>
+    </div>
+    <p class="note">
+      <b>显示信息：</b>已保存 / 未保存 / 自动保存中；已发布 / 有修改 / 未发布；校验通过 / 错误数 / 校验中。
+      <b>说明：</b>折叠与拉宽算未保存修改（Q17），但不计入发布哈希（Q18）；保存状态与发布状态是两套独立标记。
+    </p>
+  </section>
+</body>
+</html>

@@ -144,5 +144,6 @@ python .codebuddy.project/skills/project/project-extension-capability/project-ex
 | window-restore-guard | 已实施 | window-restore-guard/design.md | window-restore-guard/plan.md | window-restore-guard/deviation.md | window-restore-guard/testing.md | — |
 | screenshot-mask | 已实施 | screenshot-mask/design.md | screenshot-mask/plan.md | screenshot-mask/deviation.md | screenshot-mask/testing.md | — |
 | scene-manager | 已实施 | scene-manager/design.md | scene-manager/plan.md | scene-manager/deviation.md | scene-manager/testing.md | — |
+| node-graph | 草稿 | node-graph/design.md | node-graph/plan.md | node-graph/deviation.md | node-graph/testing.md | — |
 
 > 「待补」是显式的缺口标记，不是占位符。补齐后改成实际文件名。

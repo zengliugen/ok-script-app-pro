@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="node-graph 主界面布局预览：开发分组页签、任务配置的流程图下拉。">
+<title>node-graph 主界面布局预览</title>
+<link rel="stylesheet" href="preview.css">
+</head>
+<body>
+  <p class="page-note">
+    <strong>node-graph 主界面布局预览</strong>（探索资源，非最终视觉）· 与
+    <code>wireframes/wireframes-main.html</code> 线框版互为对照 · 对应决策 Q4（入口）/ Q8（页签内容）
+  </p>
+
+  <div class="toc">
+    <a href="#scenario-main-tab">形态 1 · 主界面 node-graph 页签</a>
+    <a href="#scenario-task-config">形态 2 · 任务配置流程图下拉</a>
+  </div>
+
+  <!-- 形态 1：主界面「开发」分组 node-graph 页签 -->
+  <section class="scenario" id="scenario-main-tab" data-scenario="main-tab" data-title="主界面 node-graph 页签">
+    <div class="scenario-head">
+      <span class="scenario-no">形态 1</span>
+      <span class="scenario-name">主界面 — 「开发」分组 node-graph 页签</span>
+      <span class="scenario-tag">对应 Q4 / Q8</span>
+    </div>
+
+    <div class="mainwin" data-window="main">
+      <aside class="sidenav" data-region="sidenav">
+        <div class="brand">应用名</div>
+        <div class="nav-group">游戏</div>
+        <div class="nav-item">任务</div>
+        <div class="nav-item">设置</div>
+        <div class="nav-item">通知</div>
+        <div class="nav-group">开发</div>
+        <div class="nav-item">Script</div>
+        <div class="nav-item">Templates</div>
+        <div class="nav-item">Diagnosis</div>
+        <div class="nav-item">Plugins</div>
+        <div class="nav-item active">Node Graph</div>
+      </aside>
+
+      <div class="mainbody">
+        <div class="pagehead" data-region="pagehead">
+          <h1>Node Graph</h1>
+          <span class="hint">可视化流程编辑器</span>
+        </div>
+
+        <div class="content" data-region="content">
+          <div class="card" style="margin-bottom:18px">
+            <div style="display:flex;align-items:center;gap:14px">
+              <button class="primary-btn" data-action="open-editor">打开编辑器</button>
+              <span class="hint">在独立窗口打开；关闭窗口后服务继续运行</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">编辑器服务</div>
+            <div class="kv" style="margin-bottom:10px">
+              <span class="chip">运行中</span>
+              <span>端口</span><span class="mono">:7860</span>
+              <span>·</span>
+              <span>启动于 14:20</span>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button class="ghost-btn">停止服务</button>
+              <button class="ghost-btn" style="opacity:.45;pointer-events:none">启动服务</button>
+            </div>
+            <p class="hint" style="margin:12px 0 0">
+              任务运行需要编辑器服务保持运行。此页签只做服务启停与状态展示，不放流程列表与编辑功能
+              （已发布流程在编辑器的流程抽屉中查看）。
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="scenario-note">
+      <b>功能按钮：</b>打开编辑器 / 启动服务 / 停止服务。
+      <b>显示信息：</b>服务状态（运行中 / 已停止）、端口、启动时间。
+      <b>说明：</b>页签内只放按钮 + 服务状态（Q8），不提供第二套编辑入口。
+    </p>
+  </section>
+
+  <!-- 形态 2：任务配置里的流程图下拉 -->
+  <section class="scenario" id="scenario-task-config" data-scenario="task-config" data-title="任务配置流程图下拉">
+    <div class="scenario-head">
+      <span class="scenario-no">形态 2</span>
+      <span class="scenario-name">主界面 — 任务配置里的「流程图」下拉</span>
+      <span class="scenario-tag">任务配置由框架生成</span>
+    </div>
+
+    <div class="mainwin" data-window="main">
+      <aside class="sidenav" data-region="sidenav">
+        <div class="brand">应用名</div>
+        <div class="nav-group">游戏</div>
+        <div class="nav-item active">任务</div>
+        <div class="nav-item">设置</div>
+        <div class="nav-item">通知</div>
+        <div class="nav-group">开发</div>
+        <div class="nav-item">Script</div>
+        <div class="nav-item">Templates</div>
+        <div class="nav-item">Diagnosis</div>
+        <div class="nav-item">Plugins</div>
+        <div class="nav-item">Node Graph</div>
+      </aside>
+
+      <div class="mainbody">
+        <div class="pagehead" data-region="pagehead">
+          <h1>任务</h1>
+          <span class="hint">日常任务</span>
+        </div>
+
+        <div class="content" data-region="content">
+          <div class="card" style="max-width:900px">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+              <strong style="font-size:14px">日常任务</strong>
+              <span class="chip">启用</span>
+            </div>
+
+            <div class="form-row">
+              <div class="form-label">执行次数</div>
+              <input class="form-control" value="1" style="width:140px">
+            </div>
+
+            <div class="form-row">
+              <div class="form-label">流程图</div>
+              <div class="select-menu">
+                <div class="select-value">flow-0001 · 日常任务 ▾</div>
+                <div class="select-option active">flow-0001 · 日常任务 <span class="chip">已发布</span></div>
+                <div class="select-option">flow-0002 · 每日签到 <span class="chip">已发布</span></div>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-label">失败重试</div>
+              <input class="form-control" value="2" style="width:140px">
+            </div>
+
+            <p class="hint" style="margin:4px 0 0">
+              下拉只列出「已发布」流程；未发布流程不出现在任务配置里，需先在编辑器中发布。
+              无已发布流程时，下拉显示「暂无已发布流程」。
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="scenario-note">
+      <b>功能按钮：</b>下拉展开 / 选择、保存、取消（框架页脚）。
+      <b>显示信息：</b>已发布流程名与 flow id、发布状态、当前选中值。
+      <b>说明：</b>这是任务配置的一部分，不是 node-graph 自己的页面。
+    </p>
+  </section>
+</body>
+</html>

@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="node-graph 编辑器运行与异常形态预览：运行态、请求失败、校验错误。">
+<title>node-graph 运行与异常形态预览</title>
+<link rel="stylesheet" href="preview.css">
+</head>
+<body>
+  <p class="page-note">
+    <strong>node-graph 编辑器运行与异常形态预览</strong>（探索资源，非最终视觉）· 与
+    <code>wireframes/wireframes-runtime.html</code> 线框版互为对照 · 覆盖 Q11（卡片输出值）、
+    Q16（加载与报错）与既有的「运行只读 + 高亮」「校验错误标记」
+  </p>
+
+  <div class="toc">
+    <a href="#scenario-running">形态 7 · 运行态</a>
+    <a href="#scenario-save-failed">形态 8 · 请求失败</a>
+    <a href="#scenario-validation-error">形态 9 · 校验错误</a>
+  </div>
+
+  <!-- 形态 7：运行态 -->
+  <section class="scenario" id="scenario-running" data-scenario="editor-running" data-title="编辑器运行态">
+    <div class="scenario-head">
+      <span class="scenario-no">形态 7</span>
+      <span class="scenario-name">编辑器 — 运行态（画布只读 + 当前节点高亮）</span>
+      <span class="scenario-tag">失败自动展开日志</span>
+    </div>
+
+    <div class="window" data-window="editor">
+      <header class="topbar" data-region="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" title="流程列表">☰</button>
+          <span class="flow-name">flow-0001 · 日常任务</span>
+          <span class="save-state">已保存</span>
+        </div>
+        <div class="topbar-center">
+          <button class="icon-btn is-disabled" title="撤销">↶</button>
+          <button class="icon-btn is-disabled" title="重做">↷</button>
+          <button class="icon-btn is-disabled" title="重载">⟳</button>
+          <button class="icon-btn" title="适配视图">⛶</button>
+        </div>
+        <div class="topbar-right">
+          <button class="text-btn run is-disabled">▶ 运行中…</button>
+          <button class="icon-btn" title="暂停">⏸</button>
+          <button class="icon-btn" title="停止">■</button>
+          <button class="text-btn is-disabled">发布</button>
+          <label class="switch"><input type="checkbox" checked> 自动保存</label>
+        </div>
+      </header>
+
+      <div class="body">
+        <div class="canvas-wrap">
+          <div class="canvas" data-region="canvas">
+            <div class="run-banner" data-region="run-banner">运行中 · 画布只读</div>
+            <svg id="wires-run" style="position:absolute;inset:0;width:100%;height:100%"></svg>
+
+            <div class="node" style="left:80px;top:110px;width:240px">
+              <div class="node-title">
+                <span class="port exec in"></span><span class="node-icon">▶</span>
+                <span class="node-name">开始</span>
+                <span class="port exec ok"></span>
+              </div>
+            </div>
+
+            <div class="node selected running" id="run-ocr" style="left:380px;top:110px;width:240px">
+              <div class="node-title">
+                <span class="port exec in" id="run-ocr-in"></span><span class="node-icon">◎</span>
+                <span class="node-name">OCR 并点击</span>
+                <span class="port exec ok" id="run-ocr-ok"></span>
+                <span class="port exec fail"></span>
+              </div>
+              <div class="node-body">
+                <div class="param-row">
+                  <span class="port data text in" title="文本 text 输入"></span>
+                  <label>匹配文本</label>
+                  <textarea rows="2">每日任务</textarea>
+                  <span class="port data text out" id="run-ocr-data" title="文本 text 输出：识别文本"></span>
+                </div>
+                <div class="param-row">
+                  <label>匹配模式</label>
+                  <select><option>包含</option><option>精确</option><option>正则</option></select>
+                </div>
+                <div class="param-row">
+                  <label>置信度</label>
+                  <input type="number" value="0.80" step="0.05" min="0" max="1">
+                </div>
+              </div>
+              <div class="node-output">输出：<b>文本「每日任务」· 中心 (812, 436) · conf 0.93</b></div>
+            </div>
+
+            <div class="node" id="run-cond" style="left:700px;top:80px;width:260px">
+              <div class="node-title">
+                <span class="port exec in" id="run-cond-in"></span><span class="node-icon">◇</span>
+                <span class="node-name">条件</span>
+                <span class="port exec ok"></span>
+                <span class="port exec fail"></span>
+              </div>
+              <div class="node-body">
+                <div class="param-row">
+                  <span class="port data text in" id="run-cond-data" title="文本 text 输入"></span>
+                  <label>数据</label>
+                  <span class="static">（来自上游连线）</span>
+                </div>
+                <div class="param-row">
+                  <label>运算符</label>
+                  <select><option>包含</option><option>等于</option><option>为空</option></select>
+                </div>
+              </div>
+              <div class="node-output">成功出口断头 = 成功结束；失败出口断头 = 失败结束</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section class="log expanded" data-region="log">
+        <div class="log-bar">
+          <strong>日志</strong><span class="log-error">● 1 错误</span><span class="log-count">共 4 条</span>
+          <span class="spacer"></span>
+          <button class="text-btn">级别 ▾</button><button class="text-btn">清空</button>
+          <label class="switch"><input type="checkbox" checked> 自动滚动</label>
+          <button class="text-btn">复制</button><button class="text-btn">收起</button>
+        </div>
+        <div class="log-body">
+          <div class="log-line"><span class="ts">14:32:05</span><span class="node-name">OCR 并点击</span>识别到「每日任务」 conf=0.93</div>
+          <div class="log-line"><span class="ts">14:32:05</span><span class="node-name">OCR 并点击</span>点击 (812, 436)</div>
+          <div class="log-line"><span class="ts">14:32:06</span><span class="node-name">条件</span>数据输入为空，判定为假</div>
+          <div class="log-line err"><span class="ts">14:32:07</span><span class="node-name">条件</span>执行失败：缺少数据输入</div>
+        </div>
+      </section>
+
+      <footer class="statusbar" data-region="statusbar">
+        <span style="color:var(--accent);font-weight:600">运行中</span>
+        <span>缩放 100%</span><span>节点 3</span><span>选中 0</span>
+        <span class="svc">服务 :7860 运行中</span><span>flow-0001</span><span>schema v1</span>
+      </footer>
+    </div>
+
+    <p class="scenario-note">
+      <b>功能按钮：</b>暂停 / 继续（同一按钮切换）/ 停止 / 适配视图；编辑类按钮禁用。
+      <b>显示信息：</b>运行状态横幅、当前节点高亮（蓝色外圈）、节点输出值、失败日志、状态栏「运行中」。
+      <b>说明：</b>运行期间画布只读 + 当前节点高亮（既有决定）；输出值实时显示（Q11）；失败自动展开日志（Q9 前提）。
+    </p>
+  </section>
+
+  <!-- 形态 8：请求失败 -->
+  <section class="scenario" id="scenario-save-failed" data-scenario="save-failed" data-title="请求失败提示">
+    <div class="scenario-head">
+      <span class="scenario-no">形态 8</span>
+      <span class="scenario-name">编辑器 — 请求失败提示（toast + 日志展开）</span>
+      <span class="scenario-tag">另附加载遮罩局部</span>
+    </div>
+
+    <div class="window" data-window="editor">
+      <header class="topbar" data-region="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" title="流程列表">☰</button>
+          <span class="flow-name">flow-0001 · 日常任务</span>
+          <span class="save-state dirty">未保存</span>
+        </div>
+        <div class="topbar-center">
+          <button class="icon-btn" title="撤销">↶</button>
+          <button class="icon-btn" title="重做">↷</button>
+          <button class="icon-btn" title="重载">⟳</button>
+          <button class="icon-btn" title="适配视图">⛶</button>
+        </div>
+        <div class="topbar-right">
+          <button class="text-btn is-disabled">▶ 运行</button>
+          <button class="icon-btn is-disabled" title="暂停">⏸</button>
+          <button class="icon-btn is-disabled" title="停止">■</button>
+          <button class="text-btn is-disabled">发布</button>
+          <label class="switch"><input type="checkbox" checked> 自动保存</label>
+        </div>
+      </header>
+
+      <div class="body">
+        <div class="canvas-wrap">
+          <div class="canvas" data-region="canvas">
+            <div class="toast" data-region="toast">
+              保存失败：编辑器服务无响应
+              <button class="text-btn">重试</button>
+              <button class="text-btn">关闭</button>
+            </div>
+            <svg style="position:absolute;inset:0;width:100%;height:100%">
+              <path d="M300 120 L400 120" stroke="var(--exec-line)" stroke-width="2" fill="none" opacity=".5"/>
+            </svg>
+            <div class="node" style="left:60px;top:100px;width:240px;opacity:.55">
+              <div class="node-title">
+                <span class="port exec in"></span><span class="node-icon">▶</span>
+                <span class="node-name">开始</span>
+                <span class="port exec ok"></span>
+              </div>
+            </div>
+            <div class="node" style="left:400px;top:100px;width:240px;opacity:.55">
+              <div class="node-title">
+                <span class="port exec in"></span><span class="node-icon">◎</span>
+                <span class="node-name">OCR 并点击</span>
+                <span class="port exec ok"></span>
+                <span class="port exec fail"></span>
+              </div>
+              <div class="node-body">
+                <div class="param-row">
+                  <label>匹配文本</label>
+                  <textarea rows="2">每日任务</textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section class="log expanded" data-region="log">
+        <div class="log-bar">
+          <strong>日志</strong><span class="log-error">● 2 错误</span><span class="log-count">共 2 条</span>
+          <span class="spacer"></span>
+          <button class="text-btn">级别 ▾</button><button class="text-btn">清空</button>
+          <label class="switch"><input type="checkbox" checked> 自动滚动</label>
+          <button class="text-btn">复制</button><button class="text-btn">收起</button>
+        </div>
+        <div class="log-body">
+          <div class="log-line err"><span class="ts">14:35:10</span><span class="node-name">保存</span>请求失败：编辑器服务无响应（POST /api/save）</div>
+          <div class="log-line err"><span class="ts">14:35:10</span><span class="node-name">保存</span>已显示顶部提示，可点击「重试」</div>
+        </div>
+      </section>
+
+      <footer class="statusbar" data-region="statusbar">
+        <span>缩放 100%</span><span>节点 2</span><span>选中 0</span><span>校验 —</span>
+        <span style="color:var(--danger)">服务 :7860 已停止</span><span>flow-0001</span><span>schema v1</span>
+      </footer>
+    </div>
+
+    <div class="scenario" style="margin-top:16px">
+      <div class="scenario-head">
+        <span class="scenario-no">局部 A</span>
+        <span class="scenario-name">加载中遮罩</span>
+        <span class="scenario-tag">覆盖画布，阻断操作</span>
+      </div>
+      <div style="display:flex;gap:18px;align-items:flex-start">
+        <div class="window" style="width:480px;height:280px;position:relative">
+          <div class="loading-mask">
+            <div class="loading-card">
+              <div class="spinner"></div>
+              <div style="font-weight:600;font-size:13px">加载中…</div>
+              <div class="hint" style="margin-top:4px">正在读取流程列表</div>
+            </div>
+          </div>
+        </div>
+        <p class="hint" style="max-width:640px;margin:0">
+          加载中：覆盖画布的半透明遮罩 + spinner + 当前动作文案，阻断操作但不改变顶栏布局。<br>
+          加载失败：图中上方编辑器——画布内顶部 toast（不遮挡顶栏按钮），同时日志自动展开，错误可追溯（Q16）。
+        </p>
+      </div>
+    </div>
+
+    <p class="scenario-note">
+      <b>功能按钮：</b>重试 / 关闭（toast）；重载（顶栏，恢复后可用）。
+      <b>显示信息：</b>失败原因、请求接口、重试入口、服务状态变为「已停止」、日志错误行。
+      <b>说明：</b>加载中遮罩 spinner；请求失败 toast + 日志自动展开（Q16）。
+    </p>
+  </section>
+
+  <!-- 形态 9：校验错误 -->
+  <section class="scenario" id="scenario-validation-error" data-scenario="validation-error" data-title="校验错误态">
+    <div class="scenario-head">
+      <span class="scenario-no">形态 9</span>
+      <span class="scenario-name">编辑器 — 校验错误态（节点错误标记）</span>
+      <span class="scenario-tag">红框 + 角标 + 悬停提示</span>
+    </div>
+
+    <div class="window" data-window="editor">
+      <header class="topbar" data-region="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" title="流程列表">☰</button>
+          <span class="flow-name">flow-0001 · 日常任务</span>
+          <span class="save-state">已保存</span>
+        </div>
+        <div class="topbar-center">
+          <button class="icon-btn" title="撤销">↶</button>
+          <button class="icon-btn" title="重做">↷</button>
+          <button class="icon-btn" title="重载">⟳</button>
+          <button class="icon-btn" title="适配视图">⛶</button>
+        </div>
+        <div class="topbar-right">
+          <button class="text-btn">▶ 运行</button>
+          <button class="icon-btn" title="暂停">⏸</button>
+          <button class="icon-btn" title="停止">■</button>
+          <button class="text-btn is-disabled">发布（有错误）</button>
+          <label class="switch"><input type="checkbox" checked> 自动保存</label>
+        </div>
+      </header>
+
+      <div class="body">
+        <div class="canvas-wrap">
+          <div class="canvas" data-region="canvas">
+            <svg style="position:absolute;inset:0;width:100%;height:100%">
+              <path d="M320 120 L420 120" stroke="var(--exec-line)" stroke-width="2" fill="none"/>
+            </svg>
+
+            <div class="node" style="left:80px;top:100px;width:240px">
+              <div class="node-title">
+                <span class="port exec in"></span><span class="node-icon">▶</span>
+                <span class="node-name">开始</span>
+                <span class="port exec ok"></span>
+              </div>
+            </div>
+
+            <div class="node has-error" id="error-cond" style="left:420px;top:100px;width:260px">
+              <div class="node-title">
+                <span class="port exec in"></span><span class="node-icon">◇</span>
+                <span class="node-name">条件</span>
+                <span class="port exec ok"></span>
+                <span class="port exec fail"></span>
+                <span class="error-badge" title="数据输入未连接">!</span>
+              </div>
+              <div class="node-body">
+                <div class="param-row">
+                  <span class="port data text in"></span>
+                  <label>数据</label>
+                  <span class="static" style="color:var(--danger)">（未连接）</span>
+                </div>
+                <div class="param-row">
+                  <label>运算符</label>
+                  <select><option>包含</option><option>等于</option><option>为空</option></select>
+                </div>
+              </div>
+              <div class="error-tip" style="left:12px;top:100%">数据输入未连接</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section class="log" data-region="log">
+        <div class="log-bar">
+          <strong>日志</strong><span class="log-error">● 1 错误</span><span class="log-count">共 3 条</span>
+          <span class="spacer"></span>
+          <button class="text-btn">展开</button>
+        </div>
+      </section>
+
+      <footer class="statusbar" data-region="statusbar">
+        <span>缩放 100%</span><span>节点 2</span><span>选中 0</span>
+        <span style="color:var(--danger)">校验 1 个错误</span>
+        <span class="svc">服务 :7860 运行中</span><span>flow-0001</span><span>schema v1</span>
+      </footer>
+    </div>
+
+    <p class="scenario-note">
+      <b>功能按钮：</b>状态栏错误数（点击定位节点）；发布按钮禁用并提示有错误。
+      <b>显示信息：</b>错误节点红框、右上角「!」角标、悬停提示、状态栏错误数、日志错误计数。
+      <b>说明：</b>节点错误标记为既有决定（整体框 + 角标 + 悬停 tooltip）；错误详情同步列在日志面板。
+    </p>
+  </section>
+
+<script>
+  // 运行态连线：按固定节点坐标绘制执行流与数据流（仅示意）。
+  (function () {
+    const svg = document.getElementById('wires-run');
+    if (!svg) return;
+    const canvas = svg.parentElement;
+    const paths = [
+      { d: 'M 320 127 L 380 127', cls: 'wire exec' },
+      { d: 'M 620 120 C 660 120, 660 97, 700 97', cls: 'wire exec' },
+      { d: 'M 620 167 C 660 167, 660 137, 700 137', cls: 'wire data' },
+    ];
+    function draw() {
+      const c = canvas.getBoundingClientRect();
+      svg.setAttribute('viewBox', '0 0 ' + c.width + ' ' + c.height);
+      svg.innerHTML = '';
+      paths.forEach(function (item) {
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', item.d);
+        path.setAttribute('class', item.cls);
+        svg.appendChild(path);
+      });
+    }
+    window.addEventListener('resize', draw);
+    draw();
+  })();
+</script>
+</body>
+</html>

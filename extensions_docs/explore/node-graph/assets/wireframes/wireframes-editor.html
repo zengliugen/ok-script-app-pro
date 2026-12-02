@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>node-graph 编辑器布局线框（基础形态）</title>
+<link rel="stylesheet" href="wireframe.css">
+</head>
+<body>
+  <h1 class="page-title">node-graph 编辑器布局线框（基础形态）</h1>
+  <p class="page-desc">
+    低保真示意：只表达区域划分、按钮位置、文本位置与显示信息，不做视觉设计。
+    编辑器按 1560×820 等比缩至 1200×640，覆盖 Q1 / Q2 / Q3 / Q7 / Q9 / Q10 / Q13。
+  </p>
+
+  <!-- 形态 3：编辑器默认态 -->
+  <section class="board">
+    <div class="board-head"><span class="board-no">形态 3</span><span class="board-name">编辑器 — 默认编辑态（有流程）</span><span class="board-tag">日志收起 + 状态栏</span></div>
+    <div class="editor frame">
+      <div class="topbar">
+        <div class="left">
+          <span class="btn">☰ 流程列表</span>
+          <strong>flow-0001 · 日常任务</strong>
+          <span class="chip bold">未保存</span>
+        </div>
+        <div class="center">
+          <span class="btn">撤销</span><span class="btn">重做</span><span class="btn">重载</span><span class="btn">适配视图</span>
+        </div>
+        <div class="right">
+          <span class="btn primary">运行</span>
+          <span class="btn">暂停</span><span class="btn">停止</span>
+          <span class="btn">发布</span>
+          <span class="legend">自动保存 ☑</span>
+        </div>
+      </div>
+
+      <div class="body">
+        <div class="canvas-wrap">
+          <div class="canvas">
+            <svg>
+              <path d="M260 94 L320 94" stroke="#555" stroke-width="1.5" fill="none"/>
+              <path d="M520 88 C 555 88, 565 74, 600 74" stroke="#555" stroke-width="1.5" fill="none"/>
+              <path d="M520 124 C 555 124, 565 104, 600 104" stroke="#555" stroke-width="1.5" fill="none" stroke-dasharray="5 4"/>
+            </svg>
+
+            <div class="node" style="left:60px;top:80px">
+              <div class="node-title"><span class="port in"></span>开始<span class="port out ok"></span></div>
+            </div>
+
+            <div class="node selected" style="left:320px;top:80px">
+              <div class="node-title">
+                <span class="port in"></span>OCR 并点击
+                <span class="port out ok"></span><span class="port out fail"></span>
+              </div>
+              <div class="node-body">
+                <div class="param"><span class="port data in"></span><span class="label">匹配文本</span><span class="ctl">每日任务</span><span class="port data out"></span></div>
+                <div class="param"><span class="label">匹配模式</span><span class="ctl">包含 ▾</span></div>
+                <div class="param"><span class="label">置信度</span><span class="ctl">0.80</span></div>
+              </div>
+              <div class="node-out">输出：文本「每日任务」· 中心 (812, 436) · conf 0.93</div>
+            </div>
+
+            <div class="node" style="left:600px;top:60px">
+              <div class="node-title">
+                <span class="port in"></span>条件
+                <span class="port out ok"></span><span class="port out fail"></span>
+              </div>
+              <div class="node-body">
+                <div class="param"><span class="port data in"></span><span class="label">数据</span><span class="ctl">（来自上游）</span></div>
+                <div class="param"><span class="label">运算符</span><span class="ctl">包含 ▾</span></div>
+                <div class="param"><span class="label">比较值</span><span class="ctl">任务</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="logbar">
+        <strong>日志</strong><span>● 1 错误</span><span class="legend">共 3 条</span>
+        <span style="flex:1"></span><span class="btn">展开</span>
+      </div>
+      <div class="statusbar">
+        <span>缩放 100%</span><span>节点 3</span><span>选中 1</span><span>校验 通过</span>
+        <span>服务 :7860 运行中</span><span>flow-0001</span><span>schema v1</span>
+      </div>
+    </div>
+    <p class="note">
+      <b>功能按钮：</b>流程列表 / 撤销 / 重做 / 重载 / 适配视图 / 运行 / 暂停 / 停止 / 发布 / 自动保存 / 日志展开。
+      <b>显示信息：</b>流程名、保存状态、错误计数、日志条数、缩放比例、节点数与选中数、校验状态、服务状态与端口、流程 id、schema 版本。
+      <b>布局：</b>日志底部横跨、默认收起（Q1/Q9）；底部细条状态栏（Q3/Q10）。
+    </p>
+  </section>
+
+  <!-- 形态 4：流程抽屉打开态 -->
+  <section class="board">
+    <div class="board-head"><span class="board-no">形态 4</span><span class="board-name">编辑器 — 流程抽屉打开态</span><span class="board-tag">悬浮覆盖画布</span></div>
+    <div class="editor frame">
+      <div class="topbar">
+        <div class="left">
+          <span class="btn">☰ 流程列表</span>
+          <strong>flow-0001 · 日常任务</strong>
+          <span class="chip bold">未保存</span>
+        </div>
+        <div class="center">
+          <span class="btn">撤销</span><span class="btn">重做</span><span class="btn">重载</span><span class="btn">适配视图</span>
+        </div>
+        <div class="right">
+          <span class="btn primary">运行</span>
+          <span class="btn">暂停</span><span class="btn">停止</span>
+          <span class="btn">发布</span>
+          <span class="legend">自动保存 ☑</span>
+        </div>
+      </div>
+
+      <div class="body">
+        <div class="canvas-wrap">
+          <div class="canvas">
+            <svg>
+              <path d="M260 94 L320 94" stroke="#555" stroke-width="1.5" fill="none"/>
+              <path d="M520 88 C 555 88, 565 74, 600 74" stroke="#555" stroke-width="1.5" fill="none"/>
+              <path d="M520 124 C 555 124, 565 104, 600 104" stroke="#555" stroke-width="1.5" fill="none" stroke-dasharray="5 4"/>
+            </svg>
+
+            <div class="node" style="left:260px;top:150px">
+              <div class="node-title"><span class="port in"></span>开始<span class="port out ok"></span></div>
+            </div>
+            <div class="node" style="left:520px;top:150px">
+              <div class="node-title"><span class="port in"></span>OCR 并点击<span class="port out ok"></span><span class="port out fail"></span></div>
+              <div class="node-body">
+                <div class="param"><span class="label">匹配文本</span><span class="ctl">每日任务</span></div>
+                <div class="param"><span class="label">匹配模式</span><span class="ctl">包含 ▾</span></div>
+              </div>
+            </div>
+
+            <!-- 悬浮抽屉：覆盖画布左侧，不挤压画布 -->
+            <aside style="position:absolute;left:0;top:0;bottom:0;width:200px;background:#fff;border-right:1px solid var(--line);box-shadow:5px 0 0 #ddd;z-index:10">
+              <div class="row" style="padding:8px;border-bottom:1px solid var(--line)">
+                <strong style="flex:1">流程列表</strong><span class="btn">＋ 新建</span>
+              </div>
+              <div style="padding:8px"><span class="input" style="display:block">搜索流程…</span></div>
+              <div style="padding:0 8px">
+                <div style="padding:6px;border:1px solid var(--line);margin-bottom:6px">
+                  <div class="row"><strong style="flex:1">日常任务</strong><span class="chip">已发布</span></div>
+                  <div class="legend" style="margin-top:3px">flow-0001 · 11-27 14:20</div>
+                </div>
+                <div style="padding:6px;margin-bottom:6px">
+                  <div class="row"><strong style="flex:1">每日签到</strong><span class="chip bold">有修改</span></div>
+                  <div class="legend" style="margin-top:3px">flow-0002 · 11-26 09:12</div>
+                </div>
+                <div style="padding:6px">
+                  <div class="row"><strong style="flex:1">测试流程</strong><span class="chip dashed">未发布</span></div>
+                  <div class="legend" style="margin-top:3px">flow-0003 · 11-25 21:40</div>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </div>
+
+      <div class="logbar">
+        <strong>日志</strong><span>● 1 错误</span><span class="legend">共 3 条</span>
+        <span style="flex:1"></span><span class="btn">展开</span>
+      </div>
+      <div class="statusbar">
+        <span>缩放 100%</span><span>节点 2</span><span>选中 0</span><span>校验 通过</span>
+        <span>服务 :7860 运行中</span><span>flow-0001</span><span>schema v1</span>
+      </div>
+    </div>
+    <p class="note">
+      <b>功能按钮：</b>☰ 收起 / 新建 / 搜索 / 列表项选择。
+      <b>显示信息：</b>流程名、发布状态（已发布 / 有修改 / 未发布）、更新时间、flow id。
+      <b>布局：</b>固定 260px（示意 200），悬浮覆盖画布、不点空白关闭（Q2/Q7）；打开时画布尺寸不变。
+    </p>
+  </section>
+
+  <!-- 形态 5：日志展开态 -->
+  <section class="board">
+    <div class="board-head"><span class="board-no">形态 5</span><span class="board-name">编辑器 — 日志面板展开态</span><span class="board-tag">默认收起，失败自动展开</span></div>
+    <div class="editor frame">
+      <div class="topbar">
+        <div class="left">
+          <span class="btn">☰ 流程列表</span>
+          <strong>flow-0001 · 日常任务</strong>
+          <span class="chip bold">未保存</span>
+        </div>
+        <div class="center">
+          <span class="btn">撤销</span><span class="btn">重做</span><span class="btn">重载</span><span class="btn">适配视图</span>
+        </div>
+        <div class="right">
+          <span class="btn primary">运行</span>
+          <span class="btn">暂停</span><span class="btn">停止</span>
+          <span class="btn">发布</span>
+          <span class="legend">自动保存 ☑</span>
+        </div>
+      </div>
+
+      <div class="body">
+        <div class="canvas-wrap">
+          <div class="canvas">
+            <svg>
+              <path d="M260 74 L320 74" stroke="#555" stroke-width="1.5" fill="none"/>
+              <path d="M520 68 C 555 68, 565 54, 600 54" stroke="#555" stroke-width="1.5" fill="none"/>
+            </svg>
+            <div class="node" style="left:60px;top:60px">
+              <div class="node-title"><span class="port in"></span>开始<span class="port out ok"></span></div>
+            </div>
+            <div class="node" style="left:320px;top:60px">
+              <div class="node-title"><span class="port in"></span>OCR 并点击<span class="port out ok"></span><span class="port out fail"></span></div>
+              <div class="node-body">
+                <div class="param"><span class="label">匹配文本</span><span class="ctl">每日任务</span></div>
+                <div class="param"><span class="label">匹配模式</span><span class="ctl">包含 ▾</span></div>
+              </div>
+            </div>
+            <div class="node" style="left:600px;top:40px">
+              <div class="node-title"><span class="port in"></span>条件<span class="port out ok"></span><span class="port out fail"></span></div>
+              <div class="node-body">
+                <div class="param"><span class="label">运算符</span><span class="ctl">包含 ▾</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 展开态：高度 200px（示意 150） -->
+      <div class="logbar" style="flex:0 0 150px;display:block;padding:6px 8px;overflow:hidden">
+        <div class="row" style="width:100%;margin-bottom:4px">
+          <strong>日志</strong><span>● 1 错误</span><span class="legend">共 3 条</span>
+          <span style="flex:1"></span>
+          <span class="btn">级别 ▾</span><span class="btn">清空</span>
+          <span class="legend">自动滚动 ☑</span><span class="btn">复制</span><span class="btn">收起</span>
+        </div>
+        <div class="mono" style="font-size:10.5px;line-height:1.9">
+          14:32:05　[OCR 并点击]　识别到「每日任务」 conf=0.93<br>
+          14:32:05　[OCR 并点击]　点击 (812, 436)<br>
+          14:32:06　[条件]　　　　数据输入为空，判定为假
+        </div>
+      </div>
+      <div class="statusbar">
+        <span>缩放 100%</span><span>节点 3</span><span>选中 0</span><span>校验 通过</span>
+        <span>服务 :7860 运行中</span><span>flow-0001</span><span>schema v1</span>
+      </div>
+    </div>
+    <p class="note">
+      <b>功能按钮：</b>级别过滤 / 清空 / 自动滚动开关 / 复制 / 收起 / 拖拽调高。
+      <b>显示信息：</b>错误计数、日志条数、时间戳、节点名、日志内容。
+      <b>布局：</b>默认收起 200px、可拖拽 120–400px、失败自动展开（Q1/Q9）；展开时挤压画布高度。
+    </p>
+  </section>
+
+  <!-- 形态 6：空状态 -->
+  <section class="board">
+    <div class="board-head"><span class="board-no">形态 6</span><span class="board-name">编辑器 — 空状态（无任何流程）</span><span class="board-tag">居中引导卡片</span></div>
+    <div class="editor frame">
+      <div class="topbar">
+        <div class="left">
+          <span class="btn">☰ 流程列表</span>
+          <span class="chip dashed">未选择流程</span>
+        </div>
+        <div class="center">
+          <span class="btn off">撤销</span><span class="btn off">重做</span><span class="btn off">重载</span><span class="btn off">适配视图</span>
+        </div>
+        <div class="right">
+          <span class="btn off">运行</span>
+          <span class="btn off">暂停</span><span class="btn off">停止</span>
+          <span class="btn off">发布</span>
+          <span class="legend">自动保存 ☐</span>
+        </div>
+      </div>
+
+      <div class="body">
+        <div class="canvas-wrap">
+          <div class="canvas">
+            <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">
+              <div style="width:320px;border:1px solid var(--ink);padding:22px;text-align:center;background:#fff">
+                <div style="font-weight:700;font-size:13px;margin-bottom:8px">还没有流程图</div>
+                <div class="legend" style="margin-bottom:14px;line-height:1.8">新建一条流程开始编排，<br>或从左侧流程列表选择已有流程。</div>
+                <span class="btn primary">新建流程</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="logbar">
+        <strong>日志</strong><span class="legend">共 0 条</span>
+        <span style="flex:1"></span><span class="btn off">展开</span>
+      </div>
+      <div class="statusbar">
+        <span>缩放 —</span><span>节点 0</span><span>选中 0</span><span>校验 —</span>
+        <span>服务 :7860 运行中</span><span>—</span><span>schema v1</span>
+      </div>
+    </div>
+    <p class="note">
+      <b>功能按钮：</b>新建流程（引导卡片）；流程列表可打开；其余编辑按钮禁用（虚线）。
+      <b>显示信息：</b>无流程提示、节点 0、校验—。
+      <b>布局：</b>无流程时画布居中引导卡片，有流程后消失（Q13）。
+    </p>
+  </section>
+</body>
+</html>

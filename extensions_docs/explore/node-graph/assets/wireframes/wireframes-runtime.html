@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>node-graph 编辑器布局线框（运行与异常形态）</title>
+<link rel="stylesheet" href="wireframe.css">
+</head>
+<body>
+  <h1 class="page-title">node-graph 编辑器布局线框（运行与异常形态）</h1>
+  <p class="page-desc">
+    低保真示意：只表达区域划分、按钮位置、文本位置与显示信息，不做视觉设计。
+    覆盖 Q11（卡片显示输出值）、Q16（加载与报错）与既有的「运行期间只读 + 高亮」「校验错误标记」决定。
+  </p>
+
+  <!-- 形态 7：运行态 -->
+  <section class="board">
+    <div class="board-head"><span class="board-no">形态 7</span><span class="board-name">编辑器 — 运行态（画布只读 + 当前节点高亮）</span><span class="board-tag">失败自动展开日志</span></div>
+    <div class="editor frame">
+      <div class="topbar">
+        <div class="left">
+          <span class="btn">☰ 流程列表</span>
+          <strong>flow-0001 · 日常任务</strong>
+          <span class="chip">已保存</span>
+        </div>
+        <div class="center">
+          <span class="btn off">撤销</span><span class="btn off">重做</span><span class="btn off">重载</span><span class="btn">适配视图</span>
+        </div>
+        <div class="right">
+          <span class="btn primary">运行中…</span>
+          <span class="btn">暂停</span><span class="btn">停止</span>
+          <span class="btn off">发布</span>
+          <span class="legend">自动保存 ☑</span>
+        </div>
+      </div>
+
+      <div class="body">
+        <div class="canvas-wrap">
+          <div class="canvas">
+            <!-- 运行态横幅 -->
+            <div style="position:absolute;left:0;right:0;top:0;height:22px;border-bottom:1px solid var(--line);background:var(--fill);display:flex;align-items:center;padding:0 8px;font-size:10.5px">
+              运行中 · 画布只读
+            </div>
+
+            <svg>
+              <path d="M260 106 L320 106" stroke="#555" stroke-width="1.5" fill="none"/>
+              <path d="M520 100 C 555 100, 565 86, 600 86" stroke="#555" stroke-width="1.5" fill="none"/>
+              <path d="M520 136 C 555 136, 565 116, 600 116" stroke="#555" stroke-width="1.5" fill="none" stroke-dasharray="5 4"/>
+            </svg>
+
+            <div class="node" style="left:60px;top:92px">
+              <div class="node-title"><span class="port in"></span>开始<span class="port out ok"></span></div>
+            </div>
+
+            <div class="node running" style="left:320px;top:92px">
+              <div class="node-title">
+                <span class="port in"></span>OCR 并点击
+                <span class="port out ok"></span><span class="port out fail"></span>
+              </div>
+              <div class="node-body">
+                <div class="param"><span class="port data in"></span><span class="label">匹配文本</span><span class="ctl">每日任务</span><span class="port data out"></span></div>
+                <div class="param"><span class="label">匹配模式</span><span class="ctl">包含 ▾</span></div>
+                <div class="param"><span class="label">置信度</span><span class="ctl">0.80</span></div>
+              </div>
+              <div class="node-out">输出：文本「每日任务」· 中心 (812, 436) · conf 0.93</div>
+            </div>
+
+            <div class="node" style="left:600px;top:72px">
+              <div class="node-title"><span class="port in"></span>条件<span class="port out ok"></span><span class="port out fail"></span></div>
+              <div class="node-body">
+                <div class="param"><span class="port data in"></span><span class="label">数据</span><span class="ctl">（来自上游）</span></div>
+                <div class="param"><span class="label">运算符</span><span class="ctl">包含 ▾</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 运行失败 → 日志自动展开 -->
+      <div class="logbar" style="flex:0 0 150px;display:block;padding:6px 8px;overflow:hidden">
+        <div class="row" style="width:100%;margin-bottom:4px">
+          <strong>日志</strong><span>● 1 错误</span><span class="legend">共 4 条</span>
+          <span style="flex:1"></span>
+          <span class="btn">级别 ▾</span><span class="btn">清空</span>
+          <span class="legend">自动滚动 ☑</span><span class="btn">复制</span><span class="btn">收起</span>
+        </div>
+        <div class="mono" style="font-size:10.5px;line-height:1.9">
+          14:32:05　[OCR 并点击]　识别到「每日任务」 conf=0.93<br>
+          14:32:05　[OCR 并点击]　点击 (812, 436)<br>
+          14:32:06　[条件]　　　　数据输入为空，判定为假<br>
+          14:32:07　[条件]　　　　！执行失败：缺少数据输入
+        </div>
+      </div>
+      <div class="statusbar">
+        <span>运行中</span><span>缩放 100%</span><span>节点 3</span><span>选中 0</span>
+        <span>服务 :7860 运行中</span><span>flow-0001</span><span>schema v1</span>
+      </div>
+    </div>
+    <p class="note">
+      <b>功能按钮：</b>暂停 / 继续（同一按钮切换）/ 停止 / 适配视图；编辑类按钮禁用（虚线）。
+      <b>显示信息：</b>运行状态横幅、当前节点高亮（双线框）、节点输出值、失败日志、状态栏「运行中」。
+      <b>说明：</b>运行期间画布只读 + 当前节点高亮（既有决定）；输出值实时显示（Q11）；失败自动展开日志（Q9 前提）。
+    </p>
+  </section>
+
+  <!-- 形态 8：请求失败提示 -->
+  <section class="board">
+    <div class="board-head"><span class="board-no">形态 8</span><span class="board-name">编辑器 — 请求失败提示（toast + 日志展开）</span><span class="board-tag">另附加载遮罩局部</span></div>
+    <div class="editor frame">
+      <div class="topbar">
+        <div class="left">
+          <span class="btn">☰ 流程列表</span>
+          <strong>flow-0001 · 日常任务</strong>
+          <span class="chip bold">未保存</span>
+        </div>
+        <div class="center">
+          <span class="btn">撤销</span><span class="btn">重做</span><span class="btn">重载</span><span class="btn">适配视图</span>
+        </div>
+        <div class="right">
+          <span class="btn off">运行</span>
+          <span class="btn off">暂停</span><span class="btn off">停止</span>
+          <span class="btn off">发布</span>
+          <span class="legend">自动保存 ☑</span>
+        </div>
+      </div>
+
+      <div class="body">
+        <div class="canvas-wrap">
+          <div class="canvas">
+            <!-- toast：在画布内顶部居中，不遮挡顶栏操作 -->
+            <div style="position:absolute;left:50%;top:12px;transform:translateX(-50%);border:1px solid var(--ink);background:#fff;padding:6px 10px;display:flex;align-items:center;gap:8px;font-size:11px;z-index:20">
+              保存失败：编辑器服务无响应
+              <span class="btn">重试</span><span class="btn">关闭</span>
+            </div>
+
+            <svg>
+              <path d="M260 94 L320 94" stroke="#555" stroke-width="1.5" fill="none"/>
+            </svg>
+            <div class="node" style="left:60px;top:80px;opacity:.55">
+              <div class="node-title"><span class="port in"></span>开始<span class="port out ok"></span></div>
+            </div>
+            <div class="node" style="left:320px;top:80px;opacity:.55">
+              <div class="node-title"><span class="port in"></span>OCR 并点击<span class="port out ok"></span><span class="port out fail"></span></div>
+              <div class="node-body">
+                <div class="param"><span class="label">匹配文本</span><span class="ctl">每日任务</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="logbar" style="flex:0 0 150px;display:block;padding:6px 8px;overflow:hidden">
+        <div class="row" style="width:100%;margin-bottom:4px">
+          <strong>日志</strong><span>● 2 错误</span><span class="legend">共 2 条</span>
+          <span style="flex:1"></span>
+          <span class="btn">级别 ▾</span><span class="btn">清空</span>
+          <span class="legend">自动滚动 ☑</span><span class="btn">复制</span><span class="btn">收起</span>
+        </div>
+        <div class="mono" style="font-size:10.5px;line-height:1.9">
+          14:35:10　[保存]　　！请求失败：编辑器服务无响应（POST /api/save）<br>
+          14:35:10　[保存]　　！已显示顶部提示，可点击「重试」
+        </div>
+      </div>
+      <div class="statusbar">
+        <span>缩放 100%</span><span>节点 2</span><span>选中 0</span><span>校验 —</span>
+        <span>服务 :7860 已停止</span><span>flow-0001</span><span>schema v1</span>
+      </div>
+    </div>
+
+    <!-- 加载中遮罩局部示意 -->
+    <div style="margin-top:14px;display:flex;gap:14px;align-items:flex-start">
+      <div class="frame" style="width:420px;height:240px;position:relative">
+        <div style="position:absolute;inset:0;background:repeating-linear-gradient(45deg,#fff,#fff 6px,#f3f3f3 6px,#f3f3f3 7px);display:flex;align-items:center;justify-content:center">
+          <div style="border:1px solid var(--ink);background:#fff;padding:16px 22px;text-align:center">
+            <div style="font-size:18px;margin-bottom:6px">⟳</div>
+            <div style="font-weight:700;font-size:12px">加载中…</div>
+            <div class="legend" style="margin-top:4px">正在读取流程列表</div>
+          </div>
+        </div>
+      </div>
+      <div class="legend" style="max-width:560px;line-height:1.9;padding-top:6px">
+        局部 A：加载中遮罩（覆盖画布，阻断操作，显示 spinner + 当前动作文案）。<br>
+        局部 B：请求失败（图中上方编辑器）——画布内顶部 toast，不遮挡顶栏按钮；同时日志自动展开，错误可追溯。<br>
+        两者都不改变顶栏布局。
+      </div>
+    </div>
+
+    <p class="note">
+      <b>功能按钮：</b>重试 / 关闭（toast）；重载（顶栏，恢复后可用）。
+      <b>显示信息：</b>失败原因、请求接口、重试入口、服务状态变为「已停止」、日志错误行。
+      <b>说明：</b>加载中遮罩 spinner；请求失败 toast + 日志自动展开（Q16）。
+    </p>
+  </section>
+
+  <!-- 形态 9：校验错误态 -->
+  <section class="board">
+    <div class="board-head"><span class="board-no">形态 9</span><span class="board-name">编辑器 — 校验错误态（节点错误标记）</span><span class="board-tag">粗框 + 角标 + 悬停提示</span></div>
+    <div class="editor frame">
+      <div class="topbar">
+        <div class="left">
+          <span class="btn">☰ 流程列表</span>
+          <strong>flow-0001 · 日常任务</strong>
+          <span class="chip">已保存</span>
+        </div>
+        <div class="center">
+          <span class="btn">撤销</span><span class="btn">重做</span><span class="btn">重载</span><span class="btn">适配视图</span>
+        </div>
+        <div class="right">
+          <span class="btn">运行</span>
+          <span class="btn">暂停</span><span class="btn">停止</span>
+          <span class="btn off">发布（有错误）</span>
+          <span class="legend">自动保存 ☑</span>
+        </div>
+      </div>
+
+      <div class="body">
+        <div class="canvas-wrap">
+          <div class="canvas">
+            <svg>
+              <path d="M260 94 L320 94" stroke="#555" stroke-width="1.5" fill="none"/>
+            </svg>
+
+            <div class="node" style="left:60px;top:80px">
+              <div class="node-title"><span class="port in"></span>开始<span class="port out ok"></span></div>
+            </div>
+
+            <!-- 错误节点：外框加粗示意红框，右上角「!」角标 -->
+            <div class="node" style="left:320px;top:80px;border-width:3px">
+              <div class="node-title">
+                <span class="port in"></span>条件
+                <span style="margin-left:auto;border:1px solid var(--ink);width:14px;height:14px;display:inline-flex;align-items:center;justify-content:center;font-size:9px">!</span>
+                <span class="port out ok"></span><span class="port out fail"></span>
+              </div>
+              <div class="node-body">
+                <div class="param"><span class="port data in"></span><span class="label">数据</span><span class="ctl">（未连接）</span></div>
+                <div class="param"><span class="label">运算符</span><span class="ctl">包含 ▾</span></div>
+              </div>
+            </div>
+
+            <!-- 悬停提示 -->
+            <div style="position:absolute;left:330px;top:222px;border:1px dashed var(--ink);background:#fff;padding:4px 8px;font-size:10.5px;z-index:6">
+              悬停提示：数据输入未连接
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="logbar">
+        <strong>日志</strong><span>● 1 错误</span><span class="legend">共 3 条</span>
+        <span style="flex:1"></span><span class="btn">展开</span>
+      </div>
+      <div class="statusbar">
+        <span>缩放 100%</span><span>节点 2</span><span>选中 0</span><span>校验 1 个错误</span>
+        <span>服务 :7860 运行中</span><span>flow-0001</span><span>schema v1</span>
+      </div>
+    </div>
+    <p class="note">
+      <b>功能按钮：</b>状态栏错误数（点击定位节点）；发布按钮禁用（虚线）并提示有错误。
+      <b>显示信息：</b>错误节点粗框、右上角「!」角标、悬停提示、状态栏错误数、日志错误计数。
+      <b>说明：</b>节点错误标记为既有决定（整体框 + 角标 + 悬停 tooltip）；错误详情同步列在日志面板。
+    </p>
+  </section>
+</body>
+</html>

@@ -1,0 +1,84 @@
+/* node-graph 低保真线框共用样式：只表达布局、按钮位置与显示信息，不做视觉设计。 */
+:root {
+  --ink: #111;
+  --line: #555;
+  --muted: #777;
+  --faint: #aaa;
+  --fill: #f2f2f2;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 28px 40px;
+  background: #fff;
+  color: var(--ink);
+  font-family: "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+  font-size: 12px;
+}
+.page-title { margin: 0 0 4px; font-size: 17px; }
+.page-desc { margin: 0 0 24px; color: var(--muted); font-size: 12px; line-height: 1.8; }
+.board { max-width: 1240px; margin: 0 auto 44px; }
+.board-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; }
+.board-no { font-weight: 700; font-size: 13px; }
+.board-name { font-weight: 700; font-size: 14px; }
+.board-tag { color: var(--muted); font-size: 11px; }
+.frame { position: relative; border: 2px solid var(--ink); background: #fff; }
+.region { position: relative; border: 1px solid var(--line); }
+.region-tag { position: absolute; top: 2px; left: 5px; color: var(--faint); font-size: 10px; z-index: 5; }
+.row { display: flex; align-items: center; gap: 8px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--ink); padding: 2px 9px; font-size: 11px; white-space: nowrap; background: #fff; }
+.btn.primary { border-width: 2px; font-weight: 700; }
+.btn.off { border-style: dashed; border-color: var(--faint); color: var(--faint); }
+.chip { display: inline-block; border: 1px solid var(--line); border-radius: 9px; padding: 0 7px; font-size: 10px; white-space: nowrap; }
+.chip.dashed { border-style: dashed; color: var(--muted); }
+.chip.bold { border-width: 2px; font-weight: 700; }
+.input { border: 1px solid var(--line); padding: 3px 7px; font-size: 11px; color: var(--muted); background: #fff; }
+.sep { color: var(--faint); }
+.note { margin: 8px 2px 0; font-size: 11.5px; color: #333; line-height: 1.9; }
+.note b { font-weight: 700; }
+.legend { color: var(--muted); font-size: 10.5px; }
+.hatch { background: repeating-linear-gradient(45deg, #fff, #fff 5px, #eee 5px, #eee 6px); }
+.mono { font-family: Consolas, "Courier New", monospace; }
+
+/* ---------- 编辑器骨架（比例缩自 1560×820） ---------- */
+.editor { width: 1200px; height: 640px; display: flex; flex-direction: column; }
+.editor .topbar { height: 36px; flex: 0 0 36px; display: flex; align-items: center; gap: 8px; padding: 0 8px; border-bottom: 1px solid var(--line); }
+.editor .topbar .left, .editor .topbar .center, .editor .topbar .right { display: flex; align-items: center; gap: 5px; }
+.editor .topbar .center { flex: 1; justify-content: center; }
+.editor .body { flex: 1; display: flex; min-height: 0; }
+.editor .canvas-wrap { position: relative; flex: 1; min-width: 0; }
+.editor .canvas { position: absolute; inset: 0; background-image: radial-gradient(circle, #ddd 1px, transparent 1px); background-size: 16px 16px; }
+.editor .canvas svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.editor .logbar { height: 26px; flex: 0 0 26px; display: flex; align-items: center; gap: 8px; padding: 0 8px; border-top: 1px solid var(--line); font-size: 11px; }
+.editor .statusbar { height: 22px; flex: 0 0 22px; display: flex; align-items: center; gap: 10px; padding: 0 8px; border-top: 1px solid var(--line); font-size: 10.5px; color: var(--muted); }
+
+/* ---------- 节点卡片 ---------- */
+.node { position: absolute; width: 200px; border: 1px solid var(--ink); background: #fff; font-size: 10.5px; }
+.node.selected { outline: 3px solid var(--ink); outline-offset: 1px; }
+.node.running { outline: 3px double var(--ink); outline-offset: 2px; }
+.node-title { position: relative; display: flex; align-items: center; gap: 5px; height: 28px; padding: 0 8px; border-bottom: 1px solid var(--line); background: var(--fill); font-weight: 700; }
+.node-body { padding: 4px 8px; }
+.param { position: relative; display: flex; align-items: center; gap: 5px; min-height: 24px; border-top: 1px dashed #ccc; }
+.param:first-child { border-top: 0; }
+.param .label { width: 48px; color: var(--muted); font-size: 10px; flex: 0 0 48px; }
+.param .ctl { flex: 1; border: 1px solid var(--line); padding: 1px 4px; font-size: 10px; color: var(--muted); min-height: 16px; }
+.node-out { padding: 3px 8px 5px; color: var(--muted); font-size: 9.5px; border-top: 1px dashed #ccc; }
+.port { position: absolute; width: 8px; height: 8px; border: 1px solid var(--ink); border-radius: 50%; background: #fff; z-index: 3; }
+.port.in { left: -4px; top: 50%; transform: translateY(-50%); }
+.port.out { right: -4px; top: 50%; transform: translateY(-50%); }
+.port.ok { top: 30%; }
+.port.fail { top: 70%; }
+/* 单出口节点（开始）：成功端口垂直居中；多出口节点的 ok 后面还有 fail，不会命中。 */
+.port.out.ok:last-child { top: 50%; }
+.port.data { width: 7px; height: 7px; border-radius: 0; }
+
+/* ---------- 主界面 ---------- */
+.mainwin { width: 1000px; height: 600px; display: flex; }
+.sidenav { width: 170px; flex: 0 0 170px; border-right: 1px solid var(--line); display: flex; flex-direction: column; }
+.sidenav .brand { height: 40px; display: flex; align-items: center; padding: 0 12px; border-bottom: 1px solid var(--line); font-weight: 700; }
+.sidenav .group { padding: 8px 12px 3px; color: var(--muted); font-size: 10.5px; }
+.sidenav .item { padding: 6px 12px; border-left: 3px solid transparent; }
+.sidenav .item.active { border-left-color: var(--ink); background: var(--fill); font-weight: 700; }
+.mainbody { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.mainbody .pagehead { height: 44px; flex: 0 0 44px; display: flex; align-items: center; gap: 10px; padding: 0 16px; border-bottom: 1px solid var(--line); }
+.mainbody .content { flex: 1; padding: 18px; overflow: hidden; }

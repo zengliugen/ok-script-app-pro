@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="node-graph 编辑器默认态布局预览。可用 ?state=drawer / empty / log 打开其他形态。">
+<title>node-graph 编辑器布局预览（默认态）</title>
+<link rel="stylesheet" href="preview.css">
+</head>
+<body>
+  <p class="page-note">
+    <strong>node-graph 编辑器布局预览 · 默认态</strong>（探索资源，非最终视觉）· 对应
+    <code>../explore.md</code>「本轮布局 Q1–Q19」· 其他形态用地址参数打开：
+    <code>?state=drawer</code>（流程抽屉）、<code>?state=log</code>（日志展开）、
+    <code>?state=empty</code>（空状态）· 节点可拖拽调宽（实际实现为左右边框 NodeResizer 手柄）
+  </p>
+
+  <!-- data-scenario / data-region 供程序化读取：区域名与按钮语义不依赖视觉推断 -->
+  <div class="window" data-scenario="editor-default" data-title="编辑器默认态">
+    <header class="topbar" data-region="topbar">
+      <div class="topbar-left">
+        <button class="icon-btn" id="btnDrawer" title="流程列表">☰</button>
+        <span class="flow-name" id="flowName">flow-0001 · 日常任务</span>
+        <span class="save-state dirty" id="saveState">未保存</span>
+      </div>
+      <div class="topbar-center">
+        <button class="icon-btn" title="撤销">↶</button>
+        <button class="icon-btn" title="重做">↷</button>
+        <button class="icon-btn" title="重载">⟳</button>
+        <button class="icon-btn" title="适配视图">⛶</button>
+      </div>
+      <div class="topbar-right">
+        <button class="text-btn run">▶ 运行</button>
+        <button class="icon-btn" title="暂停">⏸</button>
+        <button class="icon-btn" title="停止">■</button>
+        <button class="text-btn">发布</button>
+        <label class="switch"><input type="checkbox" checked> 自动保存</label>
+      </div>
+    </header>
+
+    <div class="body">
+      <div class="canvas-wrap">
+        <div class="canvas" id="canvas" data-region="canvas">
+          <svg id="wires"></svg>
+
+          <!-- 开始节点：唯一入口，只有成功执行出口 -->
+          <div class="node" data-node="start" style="left:80px; top:90px; width:240px;">
+            <div class="node-title">
+              <span class="port exec in" title="执行输入"></span>
+              <span class="node-icon">▶</span>
+              <span class="node-name">开始</span>
+              <button class="collapse" title="折叠">▾</button>
+              <span class="port exec ok" id="start-out" title="执行输出（成功）"></span>
+            </div>
+          </div>
+
+          <!-- OCR 并点击：执行节点，参数单行、输出值实时显示 -->
+          <div class="node selected" data-node="ocr" style="left:380px; top:90px; width:240px;">
+            <div class="node-title">
+              <span class="port exec in" id="ocr-in" title="执行输入"></span>
+              <span class="node-icon">◎</span>
+              <span class="node-name">OCR 并点击</span>
+              <button class="collapse" title="折叠">▾</button>
+              <span class="port exec ok" id="ocr-ok" title="执行输出（成功）"></span>
+              <span class="port exec fail" title="执行输出（失败）"></span>
+            </div>
+            <div class="node-body">
+              <div class="param-row">
+                <span class="port data text in" title="文本 text 输入"></span>
+                <label>匹配文本</label>
+                <textarea rows="2">每日任务</textarea>
+                <span class="port data text out" id="ocr-data-out" title="文本 text 输出：识别文本"></span>
+              </div>
+              <div class="param-row">
+                <label>匹配模式</label>
+                <select>
+                  <option>包含</option>
+                  <option>精确</option>
+                  <option>正则</option>
+                </select>
+              </div>
+              <div class="param-row">
+                <label>置信度</label>
+                <input type="number" value="0.80" step="0.05" min="0" max="1">
+              </div>
+            </div>
+            <div class="node-output">输出：<b>文本「每日任务」· 中心 (812, 436) · conf 0.93</b></div>
+          </div>
+
+          <!-- 条件节点：数据输入 + 运算符 + 真/假执行出口 -->
+          <div class="node" data-node="condition" style="left:700px; top:60px; width:260px;">
+            <div class="node-title">
+              <span class="port exec in" id="cond-in" title="执行输入"></span>
+              <span class="node-icon">◇</span>
+              <span class="node-name">条件</span>
+              <button class="collapse" title="折叠">▾</button>
+              <span class="port exec ok" title="真（成功出口）"></span>
+              <span class="port exec fail" title="假（失败出口）"></span>
+            </div>
+            <div class="node-body">
+              <div class="param-row">
+                <span class="port data text in" id="cond-data-in" title="文本 text 输入"></span>
+                <label>数据</label>
+                <span class="static">（来自上游连线）</span>
+              </div>
+              <div class="param-row">
+                <label>运算符</label>
+                <select>
+                  <option>包含</option>
+                  <option>等于</option>
+                  <option>为空</option>
+                </select>
+              </div>
+              <div class="param-row">
+                <label>比较值</label>
+                <input type="text" value="任务">
+              </div>
+            </div>
+            <div class="node-output">成功出口断头 = 成功结束；失败出口断头 = 失败结束</div>
+          </div>
+
+          <!-- 悬浮流程抽屉：默认收起，点顶栏 ☰ 打开 -->
+          <aside class="drawer" id="drawer" data-region="drawer" hidden>
+            <div class="drawer-head">
+              <strong>流程列表</strong>
+              <button class="text-btn">＋ 新建</button>
+            </div>
+            <div class="drawer-search"><input type="text" placeholder="搜索流程…"></div>
+            <ul class="flow-list">
+              <li class="flow-item active">
+                <div class="row1"><span class="name">日常任务</span><span class="chip">已发布</span></div>
+                <div class="time">flow-0001 · 11-27 14:20</div>
+              </li>
+              <li class="flow-item">
+                <div class="row1"><span class="name">每日签到</span><span class="chip dirty">有修改</span></div>
+                <div class="time">flow-0002 · 11-26 09:12</div>
+              </li>
+              <li class="flow-item">
+                <div class="row1"><span class="name">测试流程</span><span class="chip none">未发布</span></div>
+                <div class="time">flow-0003 · 11-25 21:40</div>
+              </li>
+            </ul>
+          </aside>
+
+          <!-- 空状态：无流程时居中引导卡片 -->
+          <div class="empty-state" id="emptyState" data-region="empty-state" hidden>
+            <div class="empty-card">
+              <h2>还没有流程图</h2>
+              <p>新建一条流程开始编排，<br>或从左侧流程列表选择已有流程。</p>
+              <button class="primary-btn">新建流程</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 日志面板：默认收起 32px 条；展开高度由拖拽手柄控制（120–400px，默认 200px） -->
+    <section class="log" id="log" data-region="log">
+      <div class="log-resize" id="logResize" title="拖拽调整日志高度（120–400px）"></div>
+      <div class="log-bar">
+        <strong>日志</strong>
+        <span class="log-error">● 1 错误</span>
+        <span class="log-count">共 3 条</span>
+        <span class="spacer"></span>
+        <button class="text-btn" id="btnLog">展开</button>
+      </div>
+      <div class="log-body">
+        <div class="log-line"><span class="ts">14:32:05</span><span class="node-name">OCR 并点击</span>识别到「每日任务」 conf=0.93</div>
+        <div class="log-line"><span class="ts">14:32:05</span><span class="node-name">OCR 并点击</span>点击 (812, 436)</div>
+        <div class="log-line err"><span class="ts">14:32:06</span><span class="node-name">条件</span>数据输入为空，判定为假</div>
+      </div>
+    </section>
+
+    <!-- 状态栏：五项信息 -->
+    <footer class="statusbar" data-region="statusbar">
+      <span id="statusZoom">缩放 100%</span>
+      <span id="statusNodes">节点 3</span>
+      <span id="statusSel">选中 1</span>
+      <span class="ok" id="statusCheck">校验 通过</span>
+      <span class="svc" id="statusSvc">服务 :7860 运行中</span>
+      <span id="statusFlow">flow-0001</span>
+      <span>schema v1</span>
+    </footer>
+  </div>
+
+  <p class="scenario-note">
+    <b>当前形态：</b>默认编辑态（有流程，日志收起）。
+    <b>功能按钮：</b>流程列表 / 撤销 / 重做 / 重载 / 适配视图 / 运行 / 暂停 / 停止 / 发布 / 自动保存 / 日志展开。
+    <b>显示信息：</b>流程名、保存状态、错误计数、日志条数、缩放比例、节点数与选中数、校验状态、服务状态与端口、流程 id、schema 版本。
+    <b>布局：</b>日志底部横跨、默认收起（Q1/Q9）；底部细条状态栏（Q3/Q10）；抽屉悬浮覆盖（Q2/Q7）。
+  </p>
+
+  <!-- 仅用于切换演示状态，不属于编辑器界面 -->
+  <div class="demo-controls">
+    <button id="demoDrawer">抽屉开/关</button>
+    <button id="demoLog">日志展开/收起</button>
+    <button id="demoEmpty">切换空状态（刷新恢复）</button>
+  </div>
+
+<script>
+  // 连线绘制：执行线（实线）与数据线（虚线），按端口 DOM 实际位置计算，节点拉宽后自动重绘。
+  (function () {
+    const canvas = document.getElementById('canvas');
+    const svg = document.getElementById('wires');
+    const links = [
+      { from: 'start-out', to: 'ocr-in', kind: 'exec' },
+      { from: 'ocr-ok', to: 'cond-in', kind: 'exec' },
+      { from: 'ocr-data-out', to: 'cond-data-in', kind: 'data' },
+    ];
+
+    function portCenter(el) {
+      const r = el.getBoundingClientRect();
+      const c = canvas.getBoundingClientRect();
+      return { x: r.left + r.width / 2 - c.left, y: r.top + r.height / 2 - c.top };
+    }
+
+    function draw() {
+      const c = canvas.getBoundingClientRect();
+      svg.setAttribute('viewBox', '0 0 ' + c.width + ' ' + c.height);
+      svg.innerHTML = '';
+      links.forEach(function (link) {
+        const a = document.getElementById(link.from);
+        const b = document.getElementById(link.to);
+        if (!a || !b) return;
+        const p1 = portCenter(a);
+        const p2 = portCenter(b);
+        const dx = Math.max(40, Math.abs(p2.x - p1.x) * 0.5);
+        const d = 'M ' + p1.x + ' ' + p1.y +
+                  ' C ' + (p1.x + dx) + ' ' + p1.y + ', ' +
+                  (p2.x - dx) + ' ' + p2.y + ', ' +
+                  p2.x + ' ' + p2.y;
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', d);
+        path.setAttribute('class', 'wire ' + link.kind);
+        svg.appendChild(path);
+      });
+    }
+
+    // 节点拉宽 / 窗口尺寸变化时重绘连线
+    const ro = new ResizeObserver(draw);
+    ro.observe(canvas);
+    document.querySelectorAll('.node').forEach(function (n) { ro.observe(n); });
+    window.addEventListener('resize', draw);
+    draw();
+
+    // 左右边缘拖拽调宽：节点本身不裁切，端口完整露出；宽度范围 240–480。
+    function addResizers(node) {
+      ['left', 'right'].forEach(function (side) {
+        const edge = document.createElement('span');
+        edge.className = 'resize-edge ' + side;
+        edge.title = '拖拽调整节点宽度';
+        node.appendChild(edge);
+        edge.addEventListener('pointerdown', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          const startX = e.clientX;
+          const startW = node.getBoundingClientRect().width;
+          const startLeft = parseFloat(node.style.left) || 0;
+          edge.setPointerCapture(e.pointerId);
+          function move(ev) {
+            const dx = ev.clientX - startX;
+            let w = side === 'right' ? startW + dx : startW - dx;
+            w = Math.max(240, Math.min(480, w));
+            node.style.width = w + 'px';
+            if (side === 'left') {
+              node.style.left = (startLeft + (startW - w)) + 'px';
+            }
+          }
+          function up(ev) {
+            edge.releasePointerCapture(ev.pointerId);
+            edge.removeEventListener('pointermove', move);
+            edge.removeEventListener('pointerup', up);
+          }
+          edge.addEventListener('pointermove', move);
+          edge.addEventListener('pointerup', up);
+        });
+      });
+    }
+    document.querySelectorAll('.node').forEach(addResizers);
+
+    // 抽屉开关
+    const drawer = document.getElementById('drawer');
+    function toggleDrawer() { drawer.hidden = !drawer.hidden; }
+    document.getElementById('btnDrawer').addEventListener('click', toggleDrawer);
+    document.getElementById('demoDrawer').addEventListener('click', toggleDrawer);
+
+    // 日志展开/收起
+    const log = document.getElementById('log');
+    const btnLog = document.getElementById('btnLog');
+    function toggleLog() {
+      log.classList.toggle('expanded');
+      btnLog.textContent = log.classList.contains('expanded') ? '收起' : '展开';
+      draw();
+    }
+    btnLog.addEventListener('click', toggleLog);
+    document.getElementById('demoLog').addEventListener('click', toggleLog);
+
+    // 日志高度拖拽：展开态可调 120–400px（Q9）
+    const logResize = document.getElementById('logResize');
+    logResize.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      const startY = e.clientY;
+      const startH = log.getBoundingClientRect().height;
+      log.classList.add('resizing');
+      logResize.setPointerCapture(e.pointerId);
+      function move(ev) {
+        const h = Math.max(120, Math.min(400, startH - (ev.clientY - startY)));
+        log.style.setProperty('--log-h', h + 'px');
+        draw();
+      }
+      function up(ev) {
+        log.classList.remove('resizing');
+        logResize.releasePointerCapture(ev.pointerId);
+        logResize.removeEventListener('pointermove', move);
+        logResize.removeEventListener('pointerup', up);
+      }
+      logResize.addEventListener('pointermove', move);
+      logResize.addEventListener('pointerup', up);
+    });
+
+    // 空状态：同时改顶栏、状态栏与画布，截图与阅读都不依赖按钮语义
+    const empty = document.getElementById('emptyState');
+    function applyEmpty() {
+      empty.hidden = false;
+      document.getElementById('flowName').textContent = '未选择流程';
+      document.getElementById('saveState').style.display = 'none';
+      document.querySelectorAll('.topbar button, .topbar input').forEach(function (el) {
+        el.classList.add('is-disabled');
+      });
+      document.querySelectorAll('.node').forEach(function (n) { n.style.display = 'none'; });
+      svg.innerHTML = '';
+      document.getElementById('statusZoom').textContent = '缩放 —';
+      document.getElementById('statusNodes').textContent = '节点 0';
+      document.getElementById('statusSel').textContent = '选中 0';
+      document.getElementById('statusCheck').textContent = '校验 —';
+      document.getElementById('statusCheck').className = '';
+      document.getElementById('statusFlow').textContent = '—';
+    }
+    document.getElementById('demoEmpty').addEventListener('click', applyEmpty);
+
+    // 地址参数：?state=drawer / log / empty，便于按形态截图与引用
+    const state = new URLSearchParams(location.search).get('state');
+    if (state === 'drawer') drawer.hidden = false;
+    if (state === 'log') { log.classList.add('expanded'); btnLog.textContent = '收起'; draw(); }
+    if (state === 'empty') applyEmpty();
+  })();
+</script>
+</body>
+</html>
