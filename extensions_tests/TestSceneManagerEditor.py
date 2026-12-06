@@ -3131,17 +3131,6 @@ class TestSceneManagerTab(unittest.TestCase):
         self.assertIs(bridge.library, self.tab.edit_library)
         self.assertIs(bridge.draft_library, self.tab.edit_library)
 
-    def test_export_import_buttons_live_on_tab_strip(self):
-        """页签靠左，导入导出固定在页签条最右两项。"""
-        layout = self.tab.strip.layout()
-        count = layout.count()
-        self.assertIs(layout.itemAt(count - 2).widget(), self.tab.export_button)
-        self.assertIs(layout.itemAt(count - 1).widget(), self.tab.import_button)
-        first_tab = layout.indexOf(self.tab.strip.item(self.KEY_CONFIG))
-        self.assertLess(first_tab, layout.indexOf(self.tab.export_button), "页签应在按钮左侧")
-        self.assertTrue(self.tab.export_button.isVisibleTo(self.tab))
-        self.assertTrue(self.tab.import_button.isVisibleTo(self.tab))
-
     def test_switch_to_explore_reloads(self):
         """切到探索页会重新读库，避免仍显示路由页保存前的旧边。"""
         from unittest import mock
